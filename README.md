@@ -771,7 +771,7 @@ import할 수 있게 하려는 것이다. 다른 하나는 연습문제 읽기�
 | [`examples/words/words.gw`](examples/words/words.gw) | *알파벳 스물넉 자를 덮는 다섯 글자 낱말 다섯이 있는가?*가 어떻게 DLX 입력이 되는가. 그 답은 다중도 없이 색만으로 낱말 수가 꼭 다섯으로 묶인다는 것이다. |
 | [`examples/transversal/transversal.gw`](examples/transversal/transversal.gw) | *헝가리 무곡 제5번* — 라틴 방진의 가장 싼 횡단을 춤추는 칸으로 분기하고 헝가리안 알고리즘으로 한정한다. 하한을 어디서 찾을지, 이 하한이 왜 정확한지, 그리고 이 재주가 또 어디에 먹히는지. |
 | [`examples/hollow/hollow.gw`](examples/hollow/hollow.gw) | *배나무 위의 자고새* — 파티지 퍼즐이 한가운데에 얼마나 큰 구멍을 지킬 수 있는가. 가망 없던 탐색을 2초짜리 증명으로 바꾸는 기하학적 하한, 그리고 정직하게 말해 값을 하지 못하는 `Need` 하한. |
-| [`examples/queen/queen.gw`](examples/queen/queen.gw) | *n*-퀸 — 주 아이템과 부 아이템의 차이를 가장 말끔하게 보여 준다. 행과 열은 꼭 한 번 덮여야 하고 대각선은 많아야 한 번이다. 아이템 줄의 *차례*가 왜 중요한지도 나오는데, 분기 규칙이 비길 때 왼쪽 아이템이 이기기 때문이다. |
+| [`examples/queen/queen.gw`](examples/queen/queen.gw) | *n*-퀸 — 주 아이템과 부 아이템의 차이를 가장 말끔하게 보여 준다. 행과 열은 꼭 한 번 덮여야 하고 대각선은 많아야 한 번이다. 아이템 줄의 *차례*가 왜 중요한지도 나오는데, 분기 규칙이 비길 때 왼쪽 아이템이 이기기 때문이다. `-s`를 주면 다카켄의 여덟 대칭으로 옵션을 덜어 엔진의 일을 넷에 하나로 줄인다. |
 | [`examples/langford/langford.gw`](examples/langford/langford.gw) | 랭포드 짝 — 다른 것이라고는 아무것도 없는 정확 덮개다. 부 아이템도 색도 없다. 하나뿐인 미묘함은 거울 대칭을 깨는 일인데, *홀수* 값이 있어야 하고 그렇다고 말해 주는 셈이 나온다. |
 | [`examples/pentominoes/pentominoes.gw`](examples/pentominoes/pentominoes.gw) | 펜토미노 열둘 — 옵션이 다른 데서 만들어진 문제라, 이 글은 옵션을 쓰는 이야기가 아니라 `.dlx` 파일과 그 약속을 읽는 이야기다. |
 | [`examples/filomino/filomino.gw`](examples/filomino/filomino.gw) | 필로미노 — 부 아이템을 영역의 *가장자리*로 쓴다. "같은 크기의 두 영역은 맞닿을 수 없다"가 거저 떨어지는 것이 그 덕이다. |
