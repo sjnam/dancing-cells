@@ -1,7 +1,5 @@
 # Dancing Cells
 
-English | [한국어](README.ko.md)
-
 A Go library for exact cover problems. It uses Knuth's dancing cells, which are
 based on sparse sets, instead of dancing links. Its API is that of
 [`sjnam/dlx`](https://github.com/sjnam/dlx).
