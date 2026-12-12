@@ -1,6 +1,4 @@
-\input kotexgweb
-
-\def\title{배나무 위의 자고새}
+\def\title{A Partridge in a Pear Tree}
 
 @s Option int
 @s Frame int
@@ -10,56 +8,67 @@
 @s Duration int
 @s Time int
 
-@* 배나무 위의 자고새.
-캐럴 ``The Twelve Days of Christmas''는 배나무 위의 자고새 한 마리로 시작해서
-날마다 선물을 한 가지씩 늘려 간다. 둘째 날에는 산비둘기 두 마리, 셋째 날에는
-암탉 세 마리, 그렇게 열두째 날까지 이어진다. 1978년에 Robert Wainwright가 어떤
-퍼즐에 {\it 파티지\/}({\it partridge\/}, 자고새)라는 이름을 붙인 것은 그 셈이 꼭
-같아서였다. $1\times1$ 한 장, $2\times2$ 두 장, $3\times3$ 세 장, 그렇게
-$n\times n$을 $n$장 준비한다.
+@* Introduction.
+The carol ``The Twelve Days of Christmas'' begins with a partridge in a pear
+tree and adds one more kind of gift every day: two turtle doves on the second
+day, three French hens on the third, and so on up to the twelfth. In 1981 Robert
+Wainwright found a puzzle that counts in just the same way, and so he called it
+the {\it partridge puzzle}. We take one square of size $1\times1$, two of size
+$2\times2$, three of size $3\times3$, and so on up to $n$ squares of size
+$n\times n$.
 @^Wainwright, Robert@>
 
-넓이가 맞아떨어지는 것이 이 퍼즐의 씨앗이다.
-$$1^3+2^3+\cdots+n^3=(1+2+\cdots+n)^2$$
-이므로 조각들의 넓이를 모두 더하면 변이 $N=n(n+1)/2$인 정사각형의 넓이와
-정확히 같다. 그러니 그 정사각형을 빈틈없이 덮을 수 있을 성싶은데, 넓이가
-맞는다는 것과 실제로 들어맞는다는 것은 다른 이야기다. $n$이 일곱 이하면 해가
-하나도 없고, $n=8$이 가장 작게 풀리는 차수다. 그때 판은 $36\times36$이고 해는
-2332가지 있다고 알려져 있다.
+The puzzle grows out of the fact that the areas agree. We have
+$$1^3+2^3+\cdots+n^3=(1+2+\cdots+n)^2,$$
+so the total area of the pieces is exactly that of a square whose side is
+$N=n(n+1)/2$. It seems that the pieces ought to cover that square without any
+gaps, but having the right area is one thing and really fitting is another.
+There are no solutions at all when $2\le n\le7$, and the smallest interesting
+case that can be solved is $n=8$. Then the board is $36\times36$, and it is
+known that there are 2332 solutions, if we do not count rotations and
+reflections as different.
 
-@ 이 퍼즐을 푸는 프로그램은 이미 \.{examples/partridge}에 있다. 여기서 하려는
-것은 그 위에 한 겹을 얹는 일이다. 파티지 해 하나를 그려 놓고 보면 조각들이 판
-곳곳에 흩어져 있다. 큰 놈이 구석에 앉기도 하고 한가운데를 차지하기도 한다.
-그래서 이런 것이 궁금해졌다.
-$$\hbox{\it 판 한가운데를 비워 둘 수 있는가?}$$
-말을 정해 두어야 한다. 판은 빈틈없이 덮이므로 어느 구역이든 ``비어 있다''는
-말은 곧이곧대로는 뜻이 없다. 여기서 비운다는 것은 이런 뜻이다. 한가운데
-$z\times z$ 구역을 정해 놓고, {\it 그 구역 안에 통째로 들어앉는 조각이 하나도
-없게\/} 한다. 어느 조각이든 구역의 테두리를 물고 넘어가야 한다. 구역은 여러
-조각이 바깥에서 뻗어 들어와 이어 붙인 것이 되고, 제 몸을 온전히 그 안에 누인
-조각은 없다. 그런 판을 {\it 텅 빈 심장\/}이라 부르기로 하자.
+@ We already have a program that solves this puzzle, in \.{examples/partridge}.
+The present program adds one more layer to it. When we draw a solution and look
+at it, the pieces are scattered all over the board. A big one may sit in a
+corner, or it may take the center. That made me wonder:
+$$\hbox{\it Can we keep the center of the board empty?}$$
+We have to say what this means. The board is completely covered, so taken
+literally no part of it is ever empty. What I mean is this. We fix a region of
+size $z\times z$ in the center, and we ask that {\it no piece lie entirely
+inside that region}. Every piece has to stick out over the edge of the region.
+Then the region is patched together from pieces that reach in from the outside,
+and no piece has its whole body in there. Let us call such a board a {\it hollow
+heart}.
 
-@ 값을 매기는 일은 그러면 저절로 정해진다. 구역 안에 갇힌 조각마다 1을 물리고
-나머지는 공짜다. 덮개 하나의 값은 곧 갇힌 조각의 수이고, 최소가 0이면 텅 빈
-심장이 있다는 뜻이다. 값이 양수로 나오면 그만큼은 어쩔 수 없이 갇힌다는 뜻이다.
+@ This tells us at once how to set the costs. Every piece that is trapped inside
+the region costs~1, and all the others are free. Then the cost of a cover is the
+number of trapped pieces. If the minimum is~0, there is a hollow heart; and if
+the minimum is positive, at least that many pieces must be trapped, whatever we
+do.
 
-파티지가 이 일에 알맞은 까닭이 셋이다. 첫째는 {\it 다중도\/}다. 같은 크기의
-조각이 여럿이므로 \.{k:k\char"7C\#k}라고 적어 |MCC| 엔진에 넘기는 것이
-자연스럽다. |XCC|로 풀자면 조각마다 이름을 달리 붙여야 하고, 그러면 같은 크기
-조각끼리 자리를 맞바꾼 것들이 죄다 딴 해로 세어진다.
+There are three reasons why the partridge puzzle suits this purpose. The first
+is its {\it multiplicities}. There are several pieces of the same size, so it is
+natural to write \.{k:k\char"7C\#k} and give the problem to the solver |MCC|.
+With |XCC| we would have to give every piece a name of its own, and then
+whenever two pieces of the same size trade places, the result would count as a
+different solution.
 
-둘째는 값이 {\it 촘촘하다\/}는 것이다. 이 대목은 겪어 보고서야 알았다. 앞선
-글 \.{examples/transversal}에서 가장 싼 횡단을 찾을 때는 옵션마다 값이 다
-달랐지만, 파티지에 ``큰 조각을 가운데로 끌어당기는'' 식의 값을 매겨 보니
-가지치기가 거의 듣지 않았다. 값이 성기면---곧 웬만한 옵션이 다 공짜면---덮개를
-절반쯤 지어 놓아도 값이 쌓이지 않아서, 이제껏 찾은 최선을 넘어설 일이 없다.
-갇힌 조각 세기는 그렇지 않다. 구역이 넓으면 판 한복판에 놓는 어지간한 조각이
-곧바로 1을 문다.
+The second reason is that the costs are {\it dense}. I learned how much this
+matters only by trying. In another program, \.{examples/transversal}, which
+looks for the cheapest transversal of a Latin square, every option has its own
+cost. But when I gave the partridge puzzle costs of the kind that ``pull the big
+pieces toward the center,'' there was almost no pruning. If the costs are
+thin---that is, if nearly every option is free or nearly so---then even a
+half-finished cover has hardly any cost, and it never goes over the best cost
+found so far. Counting trapped pieces is different. If the region is large,
+almost any piece that we put in the middle of the board costs~1 right away.
 
-셋째는 하한을 짓는 길이 기하에서 곧바로 나온다는 것이다. 이것이 이 글의
-알맹이라 뒤에 따로 적는다.
+The third reason is that the geometry leads us directly to a lower bound. That
+is the heart of this document, and it has a chapter of its own below.
 
-@ 뼈대는 짧다. 문제를 만들고, 값을 매겨 풀고, 판을 그린다.
+@ The skeleton is short. We make the problem, solve it with costs, and draw the
+board.
 @c
 package main
 
@@ -75,44 +84,47 @@ import (
 	cells "github.com/sjnam/dancing-cells"
 )
 
-@<자료 구조@>
+@<Data structures@>
 
-@<함수들@>
+@<Functions@>
 
 func main() {
-	@<명령줄을 읽는다@>
-	@<덮개 문제를 만든다@>
-	@<값을 매겨 푼다@>
-	@<판을 그린다@>
+	@<Read the command line@>
+	@<Make the exact cover problem@>
+	@<Solve it with costs@>
+	@<Draw the board@>
 }
 
-@ 명령줄이 받는 것은 셋이다. 조각 크기의 최대값 |n|, 비워 둘 구역의 변 |z|,
-그리고 어떤 하한을 쓸 것인가. 하한을 갈아 끼우며 견주어 보는 것이 이 글의
-절반이므로 그것을 깃발로 두었다.
-@<명령줄을 읽는다@>=
-n := flag.Int("n", 8, "조각 크기의 최대값")
-z := flag.Int("z", 16, "한가운데 비워 둘 구역의 변")
-which := flag.String("bound", "cell", "하한: none, piece, cell")
-limit := flag.Duration("limit", 0, "시간 제한, 0이면 없음")
+@ The command line has three main parameters: the largest size |n| of a piece,
+the side |z| of the region to keep hollow, and the lower bound to use. Half of
+this document is about comparing the bounds with each other, so the choice is a
+flag.
+@<Read the command line@>=
+n := flag.Int("n", 8, "largest size of a piece")
+z := flag.Int("z", 16, "side of the region to keep hollow")
+which := flag.String("bound", "cell", "lower bound: none, piece, or cell")
+limit := flag.Duration("limit", 0, "time limit, or 0 for none")
 flag.Parse()
 N := *n * (*n + 1) / 2
 if *z < 0 || *z > N || (N-*z)%2 != 0 {
-	log.Fatalf("구역의 변은 0 이상 %d 이하라야 하고 %d와 홀짝이 같아야 한다\n",
+	log.Fatalf("the side must be between 0 and %d, with the same parity as %d\n",
 		N, N)
 }
 
-@ 구역은 판 한가운데에 놓인다. 행과 열 모두 |lo| 이상 |hi| 미만이 구역이고,
-|N|과 |z|의 홀짝이 같으므로 나누어떨어진다.
-@<명령줄을 읽는다@>=
+@ The region sits in the center of the board. It consists of the rows and
+columns from |lo| up to but not including |hi|. The divisions come out even
+because |N| and |z| have the same parity.
+@<Read the command line@>=
 q := &quilt{n: *n, N: N, lo: (N - *z) / 2, hi: (N + *z) / 2}
 
-@* 자고새를 정확 덮개로.
-입력은 \.{DLX} 글자 그대로다. 아이템은 두 종류다. {\it 조각 아이템\/}
-\.{\#1}부터 \.{\#n}까지는 크기마다 하나씩이고, 크기 $k$짜리를 꼭 $k$번 써야
-하므로 다중도를 \.{k:k}로 적는다. {\it 칸 아이템\/} \.{r,c}는 판의 칸마다
-하나씩이고 다중도가 1이니 그냥 이름만 적는다. 모두 주 아이템이라 \.{\|}는
-나오지 않는다.
-@<덮개 문제를 만든다@>=
+@* The partridge puzzle as an exact cover problem.
+The input is plain \.{DLX} text. There are two kinds of items. The {\it piece
+items\/} \.{\#1} to \.{\#n} stand for the sizes. We must use size $k$ exactly
+$k$ times, so we give that item the multiplicity \.{k:k}. The {\it cell items\/}
+\.{r,c} stand for the cells of the board. Their multiplicity is~1, so we need
+only write the name. All of the items are primary, so the bar that introduces
+the secondary items never appears.
+@<Make the exact cover problem@>=
 var sb strings.Builder
 for k := 1; k <= *n; k++ {
 	fmt.Fprintf(&sb, "%d:%d|#%d ", k, k, k)
@@ -124,11 +136,12 @@ for i := 0; i < N; i++ {
 }
 sb.WriteString("\n")
 
-@ 옵션은 조각을 놓는 자리마다 하나씩이다. 크기 $k$짜리 조각을 왼쪽 위 모서리가
-$(r,c)$가 되게 놓으면, 그 옵션은 조각 아이템 \.{\#k} 하나와 칸 아이템 $k^2$개를
-덮는다. 조각 아이템을 맨 앞에 적어 두는 것이 나중에 요긴하다. 옵션을 되받았을
-때 |opt[0]|만 보면 크기를 알 수 있다.
-@<덮개 문제를 만든다@>=
+@ There is one option for every position of every piece. When we put a piece of
+size $k$ on the board with its top left corner at $(r,c)$, the option covers the
+piece item \.{\#k} and $k^2$ cell items. It will be handy later that the piece
+item comes first: When we get an option back, we can read the size from |opt[0]|
+alone.
+@<Make the exact cover problem@>=
 for k := 1; k <= *n; k++ {
 	for r := 0; r+k <= N; r++ {
 		for c := 0; c+k <= N; c++ {
@@ -144,19 +157,23 @@ for k := 1; k <= *n; k++ {
 }
 input := sb.String()
 
-@ $n=8$이면 옵션이 8492개, 아이템이 1304개, 입력이 1.1메가바이트쯤 된다.
+@ When $n=8$ there are 8492 options and 1304 items, and the input is about 1.1
+megabytes long.
 
-여기서 한 가지 적어 둘 것이 있다. 다중도를 \.{8:8}이 아니라 \.{0:8}이라고
-느슨하게 적어도 해는 하나도 늘지 않는다. 조각들의 넓이 합이 판의 넓이와 정확히
-같으므로, 어떤 덮개든 준비한 조각을 {\it 전부\/} 쓸 수밖에 없기 때문이다.
-파티지에는 남는 조각이라는 것이 없다. 그러니 다중도의 아래끝은 적어 두나 마나
-같은데, 적어 두면 엔진이 그만큼 일찍 알아차린다.
+One thing is worth noting here. We would not get a single extra solution if we
+were careless and wrote \.{0:8} instead of \.{8:8} as a multiplicity. The total
+area of the pieces is exactly the area of the board, so every cover has to use
+{\it all\/} of the pieces. There are never any leftovers in the partridge
+puzzle. So it makes no difference to the answers whether we state the lower
+limit of the multiplicity, but if we do, the solver can notice a dead end that
+much earlier.
 
-@* 텅 빈 한가운데.
-값매김 함수는 옵션 하나를 받아 그 옵션이 무는 값을 돌려준다. 여기서는 조각이
-구역 안에 통째로 들어앉으면 1, 아니면 0이다. |Minimize|는 입력을 읽자마자
-옵션마다 이 함수를 한 번씩 부른다.
-@<함수들@>=
+@* The hollow center.
+The pricing function takes one option and returns its cost. Here the cost is~1
+if the piece lies entirely inside the region, and 0 otherwise. The method
+|Minimize| calls this function once for each option, as soon as it has read the
+input.
+@<Functions@>=
 func (q *quilt) price(_ int, opt cells.Option) int {
 	s, r, c := geom(opt)
 	if r >= q.lo && c >= q.lo && r+s <= q.hi && c+s <= q.hi {
@@ -165,48 +182,55 @@ func (q *quilt) price(_ int, opt cells.Option) int {
 	return 0
 }
 
-@ 옵션은 입력에 적은 차례 그대로 돌아온다. 맨 앞이 \.{\#k}이고 그다음이 칸
-이름들이니, 크기는 첫 낱말에서 읽고 왼쪽 위 모서리는 둘째 낱말에서 읽으면
-된다. 칸을 왼쪽 위부터 차례로 적었으므로 둘째 낱말이 곧 그 모서리다.
-@<함수들@>=
+@ An option comes back in the same order in which we wrote it. First comes
+\.{\#k}, followed by the names of the cells, so we read the size from the first
+word and the top left corner from the second. The second word is that corner
+because we wrote the cells in order, starting at the top left.
+@<Functions@>=
 func geom(opt cells.Option) (s, r, c int) {
 	s, _ = strconv.Atoi(opt[0][1:])
 	fmt.Sscanf(opt[1], "%d,%d", &r, &c)
 	return
 }
 
-@ 이제 손으로 셈해 둘 것이 하나 있다. 구역이 넓어지면 어느 순간부터 텅 빈
-심장은 아예 불가능해지는데, 그 경계가 어디인가.
+@ There is something that we should work out by hand at this point. If the
+region gets larger, at some moment a hollow heart becomes impossible. Where is
+that limit?
 
-칸 $(r_0,c_0)$을 덮는 조각을 생각하자. 변이 $s\le n$이고 행 $r$에서 시작한다면
-$r\le r_0\le r+s-1$이므로 $r\ge r_0-n+1$이고 $r+s\le r_0+n$이다. 열도 마찬가지다.
-그러니 만일
-$$r_0\ge lo+n-1,\qquad r_0\le hi-n$$
-이고 열도 같은 범위에 있으면, 그 칸을 덮는 조각은 어떤 것이든 구역 안에 통째로
-들어앉을 수밖에 없다. 바깥으로 뻗어 나갈 만큼 길지 않은 것이다. 그런 칸을
-{\it 갇힌 칸\/}이라 부르자. 갇힌 칸들은 구역 한가운데의
+Think of a piece that covers the cell $(r_0,c_0)$. If its side is $s\le n$ and
+it begins in row~$r$, then $r\le r_0\le r+s-1$, hence $r\ge r_0-n+1$ and $r+s\le
+r_0+n$. The same is true for the columns. So if
+$$r_0\ge lo+n-1\qquad\hbox{and}\qquad r_0\le hi-n,$$
+and if $c_0$ is in the same range, then every piece that covers this cell must
+lie entirely inside the region. No piece is long enough to stick out. Let us
+call such a cell a {\it trapped cell}. The trapped cells form a square of size
 $$(z-2n+2)\times(z-2n+2)$$
-짜리 정사각형을 이룬다.
+in the middle of the region.
 
-@ 여기서 곧바로 따라 나오는 것이 있다.
-$$\hbox{\it 텅 빈 심장은 $z\le 2n-2$일 때만 있을 수 있다.}$$
-$z\ge 2n-1$이면 갇힌 칸이 적어도 하나 생기고, 그 칸을 덮는 조각은 값 1을 물기
-때문이다. $n=8$이면 $2n-2=14$다. 그러니 $36\times36$ 판에서 텅 빈 심장을
-바랄 수 있는 가장 큰 구역은 $14\times14$이고, $16\times16$부터는 무리다.
+@ One consequence is immediate:
+$$\hbox{\it There can be a hollow heart only if $z\le 2n-2$.}$$
+For if $z\ge 2n-1$, there is at least one trapped cell, and the piece that
+covers it costs~1. When $n=8$ we have $2n-2=14$. So on the $36\times36$ board,
+the largest region for which we can hope for a hollow heart is $14\times14$, and
+from $16\times16$ on there is no chance.
 
-이 셈은 하한이 아니라 사람이 한 것이다. 그런데 뒤에 보겠지만 프로그램이 짓는
-하한이 바로 이 셈의 기계판이다. 다른 점은 프로그램 쪽은 {\it 탐색이 진행되면서
-갇히는\/} 칸까지 잡아낸다는 것이다. 처음에는 바깥으로 뻗어 나갈 길이 있던 칸도
-그 길에 놓인 옵션들이 하나둘 죽고 나면 갇힌다.
+A human being made this calculation, not a lower bound. But we will see that the
+lower bound in the program is just the mechanical version of it. The difference
+is that the program also catches the cells that {\it become trapped during the
+search}. A cell may have a way to reach the outside in the beginning, but it is
+trapped as soon as the options that lead there have died one by one.
 
-@ 값을 매겼으니 푼다. |Minimize|에 값매김 함수를 넘기고 |Bound|는 필드에
-꽂아 둔다. 받는 해는 갈수록 싸지므로 마지막 것만 남기면 그것이 답이다.
+@ We have our costs, so let us solve the problem. We pass the pricing function
+to |Minimize| and put our bound into the field |Bound|. The solutions that we
+receive get cheaper and cheaper, so we need to keep only the last one, and that
+is the answer.
 
-시간 제한을 둔 것은 이 문제가 늘 끝나 주지는 않기 때문이다. 뒤에 표로 적겠지만
-구역의 변이 14가 되면 어느 하한을 달아도 2분 안에 끝나지 않는다. 제한에 걸리면
-엔진은 그때까지 찾은 것을 남기고 물러난다. 답은 여전히 옳은 덮개이되 가장 싼
-것이라는 보장이 없을 뿐이다.
-@<값을 매겨 푼다@>=
+There is a time limit because this problem does not always finish. As the table
+below shows, when the side of the region is~14, the search does not finish in
+two minutes with any of the bounds. When the limit strikes, the solver stops,
+and we are left with what it has found up to then. The answer is still a correct
+cover, but there is no guarantee that it is the cheapest one.
+@<Solve it with costs@>=
 ctx := context.Background()
 if *limit > 0 {
 	var cancel context.CancelFunc
@@ -214,23 +238,25 @@ if *limit > 0 {
 	defer cancel()
 }
 m := cells.NewMCC().WithContext(ctx)
-@<쓸 하한을 고른다@>
+@<Choose the lower bound@>
 start := time.Now()
 res := m.Minimize(strings.NewReader(input), q.price)
 
 var best []cells.Option
 for sol := range res.Solutions {
 	best = sol
-	fmt.Printf("갇힌 조각 %d개 (노드 %d개, %v)\n", q.costOf(sol), m.Nodes(),
+	fmt.Printf("trapped pieces: %d (%d nodes, %v)\n", q.costOf(sol), m.Nodes(),
 		time.Since(start).Round(time.Millisecond))
 }
 took := time.Since(start)
 
-@ 하한은 셋 가운데 하나를 고른다. 깃발값 \.{none}은 |Bound|를 달지 않는 것이다.
-그렇다고 하한이 아예 없는 것은 아니다. 엔진이 스스로 걷는 {\it 세금\/}과 그것으로
-하는 {\it 쓸기\/}가 있는데, 그 이야기는 표를 본 다음에 한다. 나머지 둘은 다음 장에서
-짓는다. 둘 다 |q.bound| 하나가 계산하며 어느 쪽을 쓸지는 깃발로 가른다.
-@<쓸 하한을 고른다@>=
+@ We choose one of three lower bounds. The flag value \.{none} means that we
+leave |Bound| alone. But that does not mean that there is no lower bound at all.
+The solver itself levies a {\it tax}, and uses it for a {\it sweep}; we will
+come to that after the table. The other two are constructed in the next chapter.
+The method |q.bound| computes both of them, and the flags tell it which one to
+use.
+@<Choose the lower bound@>=
 switch *which {
 case "none":
 case "piece":
@@ -238,12 +264,12 @@ case "piece":
 case "cell":
 	q.useCell, m.Bound = true, q.bound
 default:
-	log.Fatalf("하한은 none, piece, cell 가운데 하나라야 한다\n")
+	log.Fatalf("the bound must be none, piece, or cell\n")
 }
 
-@ 덮개 하나의 값은 그 옵션들의 값을 더한 것이다. 값매김 함수에 곁수는 없으니
-다시 불러도 탈이 없다.
-@<함수들@>=
+@ The cost of a cover is the sum of the costs of its options. The pricing
+function has no side effects, so it does no harm to call it again.
+@<Functions@>=
 func (q *quilt) costOf(sol []cells.Option) int {
 	total := 0
 	for _, opt := range sol {
@@ -252,57 +278,60 @@ func (q *quilt) costOf(sol []cells.Option) int {
 	return total
 }
 
-@* 하한 짓기.
-|Frame|은 탐색 한 노드를 들여다보는 창이고, |f.Live|는 아직 살아 있는 (주
-아이템, 옵션) 쌍을 모두 훑는다. 한 아이템의 옵션들을 몰아서 내주므로 아이템
-단위로 생각하기 좋다. 여기서 지을 하한은 둘이다.
+@* Building a lower bound.
+A |Frame| is a window through which we can look at one node of the search, and
+|f.Live| runs through all pairs (primary item, option) that are still alive. It
+delivers all the options of one item together, so it is easy to think item by
+item. We will build two bounds.
 
-{\it 갇힌 칸 하한.\/} 아직 덮이지 않은 칸 가운데, 살아남은 옵션이 죄다 값 1인
-칸을 찾는다. 그런 칸은 앞으로 무슨 수를 써도 1을 물게 된다. 그런 칸을 여럿
-찾았을 때 그 값을 그냥 더해도 되는가? 안 된다---조각 하나가 여러 칸을 한꺼번에
-덮으면 한 번만 물기 때문이다. 그래서 {\it 서로 멀리 떨어진\/} 칸들만 고른다.
-변이 $n$을 넘지 않는 조각은 체비쇼프 거리가 $n$ 이상인 두 칸을 함께 덮을 수
-없으므로, 그렇게 고른 칸들은 저마다 다른 조각이 물어 줘야 한다. 그러면 더해도
-좋다.
+{\it The bound from trapped cells.\/} Among the cells not yet covered, we look
+for those whose surviving options all cost~1. Such a cell will have to pay~1, no
+matter what we do. If we find several of these cells, may we simply add up their
+costs? No---because a piece that covers several of them pays only once. So we
+choose only cells that are {\it far apart}. A piece whose side is at most $n$
+cannot cover two cells at a Chebyshev distance of $n$ or more, so the cells that
+we choose must all be paid for by different pieces. Then it is all right to add.
 
-{\it 남은 조각 하한.\/} |f.Need(item)|은 그 아이템이 앞으로 적어도 몇 번 더
-덮여야 하는지를 알려 준다. |XCC|에서는 언제나 1이지만 |MCC|에서는 여럿일 수
-있고, 조각 아이템에서는 그것이 곧 ``크기 $k$짜리를 앞으로 몇 장 더 놓아야
-하는가''다. 크기 $k$짜리를 $t$장 더 놓아야 하는데 살아남은 자리 가운데 공짜인
-것이 $u$개뿐이라면, 적어도 $t-u$장은 갇힌 채로 놓을 수밖에 없다. 옵션 하나가
-조각 아이템을 꼭 하나만 덮으므로 크기별로 더해도 좋다.
+{\it The bound from remaining pieces.\/} The method |f.Need(item)| tells us at
+least how many more times that item must be covered. With |XCC| this is
+always~1, but with |MCC| it can be larger, and for a piece item it says ``how
+many more pieces of size $k$ have to be placed.'' If we still have to place $t$
+pieces of size~$k$, but only $u$ of the surviving positions are free, then at
+least $t-u$ of them will have to be trapped. Every option covers exactly one
+piece item, so we may add these numbers for all the sizes.
 
-@ 두 하한은 한 번의 훑기로 함께 얻어진다. 훑고 나서 각각을 셈한 뒤 큰 쪽을
-돌려준다. 더하지 않고 큰 쪽만 쓰는 것은 둘이 같은 조각을 두 번 셀 수 있기
-때문이다.
-@<함수들@>=
+@ We get both bounds from a single scan. After the scan we compute each of them
+and return the larger one. We do not add them, because they might both count the
+same piece.
+@<Functions@>=
 func (q *quilt) bound(f cells.Frame) int {
-	@<살아 있는 아이템을 한 번 훑는다@>
-	@<갇힌 칸으로 하한을 짓는다@>
-	@<남은 조각으로 하한을 짓는다@>
+	@<Scan the items that are still alive@>
+	@<Compute the bound from trapped cells@>
+	@<Compute the bound from remaining pieces@>
 	return max(cb, pb)
 }
 
-@ 훑기는 아이템마다 갈래가 갈린다. 칸 아이템이면 살아남은 옵션들의 값 가운데
-가장 작은 것을 적어 두고, 조각 아이템이면 공짜인 옵션이 몇 개인지를 센다.
-|Live|가 한 아이템을 잇달아 내주므로 바로 앞의 것과 다를 때만 자리를 새로
-잡으면 된다.
-@<살아 있는 아이템을 한 번 훑는다@>=
+@ The scan treats the two kinds of items differently. For a cell item we record
+the smallest cost among its surviving options, and for a piece item we count the
+options that are free. Since |Live| delivers the options of one item in a row,
+we need to set up a new place only when the item differs from the one just
+before.
+@<Scan the items that are still alive@>=
 q.cell, q.cost, q.piece = q.cell[:0], q.cost[:0], q.piece[:0]
 last, cur, pc := -1, -1, -1
 for item, opt := range f.Live {
 	if item != last {
 		last = item
-		@<이 아이템이 무엇인지 처음 한 번만 알아 둔다@>
-		@<새 아이템의 자리를 마련한다@>
+		@<Find out what kind of item this is, if we do not know yet@>
+		@<Make room for the new item@>
 	}
-	@<이 옵션의 값을 적는다@>
+	@<Record the cost of this option@>
 }
 
-@ 아이템 번호는 탐색 내내 바뀌지 않으므로 이름을 뜯어보는 일은 한 번이면
-족하다. 조각 아이템은 이름이 \.{\#}으로 시작하고 칸 아이템은 \.{r,c} 꼴이니
-첫 글자만 보면 갈린다.
-@<이 아이템이 무엇인지 처음 한 번만 알아 둔다@>=
+@ The number of an item never changes during the search, so we need to take its
+name apart only once. The name of a piece item begins with \.{\#}, and a cell
+item has the form \.{r,c}, so the first character tells us which is which.
+@<Find out what kind of item this is, if we do not know yet@>=
 if q.kind[item] == 0 {
 	name := f.Name(item)
 	if name[0] == '#' {
@@ -315,10 +344,11 @@ if q.kind[item] == 0 {
 	}
 }
 
-@ 칸 아이템에는 값을 적을 자리를 하나 붙이고 |big|으로 채워 둔다. 조각
-아이템에는 앞으로 몇 장 더 놓아야 하는지를 |Need|에서 받아 적고 공짜 옵션의
-수를 0에서 시작한다. |cur|과 |pc| 가운데 하나만 살아 있다.
-@<새 아이템의 자리를 마련한다@>=
+@ For a cell item, we append a place for its cost and put |big| into it. For a
+piece item, we get the number of pieces still to be placed from |Need|, and
+start the count of free options at~0. Only one of |cur| and |pc| is in use at a
+time.
+@<Make room for the new item@>=
 cur, pc = -1, -1
 if q.kind[item] == 2 {
 	q.cell = append(q.cell, q.rc[item])
@@ -330,7 +360,7 @@ if q.kind[item] == 2 {
 	q.piece = append(q.piece, item)
 }
 
-@ @<이 옵션의 값을 적는다@>=
+@ @<Record the cost of this option@>=
 p := f.Cost(opt)
 if cur >= 0 {
 	if p < q.cost[cur] {
@@ -340,10 +370,11 @@ if cur >= 0 {
 	q.free[pc]++
 }
 
-@ 이제 갇힌 칸을 고른다. 값이 0인 칸은 공짜로 덮일 길이 남아 있으니 건너뛴다.
-값이 |big|인 채로 남았다면 그 칸에는 살아남은 옵션이 하나도 없다는 뜻이니 이
-가지는 끝맺을 수 없고, 그럴 때는 아무리 큰 값을 돌려주어도 옳다.
-@<갇힌 칸으로 하한을 짓는다@>=
+@ Now we choose the trapped cells. If the cost of a cell is~0, there is still a
+way to cover it for free, so we skip it. If the cost is still |big|, the cell
+has no surviving options at all. Then this branch cannot be completed, and it is
+correct to return a value as large as we like.
+@<Compute the bound from trapped cells@>=
 cb := 0
 q.taken = q.taken[:0]
 for i, v := range q.cost {
@@ -353,14 +384,14 @@ for i, v := range q.cost {
 	if v >= big {
 		return big
 	}
-	@<이미 고른 칸들과 멀면 골라 넣는다@>
+	@<Choose this cell if it is far from the ones already chosen@>
 }
 
-@ 고르는 차례는 |Live|가 내주는 차례 그대로다. 최댓값을 찾자면 독립집합 문제를
-풀어야 하는데 그것은 이 자리에서 치를 값이 아니고, 어느 차례로 고르든 나오는
-값은 옳은 하한이다. 여기서 욕심을 부려 봐야 얻는 것이 적다는 것은 재 보고
-알았다.
-@<이미 고른 칸들과 멀면 골라 넣는다@>=
+@ We consider the cells in the order in which |Live| delivers them. To get the
+largest possible value we would have to solve an independent set problem, and
+that is too high a price to pay here. But any order gives a correct lower bound.
+I have tried to be greedier, and found that there is little to gain.
+@<Choose this cell if it is far from the ones already chosen@>=
 far := true
 for _, t := range q.taken {
 	if abs(t[0]-q.cell[i][0]) < q.n && abs(t[1]-q.cell[i][1]) < q.n {
@@ -373,9 +404,9 @@ if far {
 	cb += v
 }
 
-@ 남은 조각 쪽은 더 간단하다. 앞으로 $t$장 놓아야 하는데 공짜 자리가 $u$개면
-$t-u$장은 값을 문다.
-@<남은 조각으로 하한을 짓는다@>=
+@ The remaining pieces are even simpler. If we still have to place $t$ pieces
+and there are $u$ free positions, then $t-u$ of the pieces must pay.
+@<Compute the bound from remaining pieces@>=
 pb := 0
 for _, i := range q.piece {
 	if d := q.need[i] - q.free[i]; d > 0 {
@@ -383,47 +414,48 @@ for _, i := range q.piece {
 	}
 }
 
-@ 깃발이 고르지 않은 쪽은 아예 0으로 눌러 둔다. 훑기는 어차피 한 번이므로
-두 하한을 다 셈해도 손해가 크지 않지만, 견주어 보자는 것이 이 깃발의 뜻이니
-정직하게 꺼 둔다.
-@<갇힌 칸으로 하한을 짓는다@>=
+@ The bound that was not chosen is set to~0. There is only one scan in any case,
+so it would not hurt much to compute both of them; but the purpose of the flag
+is to compare them, so we honestly turn the other one off.
+@<Compute the bound from trapped cells@>=
 if !q.useCell {
 	cb = 0
 }
 
-@ @<남은 조각으로 하한을 짓는다@>=
+@ @<Compute the bound from remaining pieces@>=
 if !q.usePiece {
 	pb = 0
 }
 
-@ |Bound|는 탐색 노드마다 불리므로 거기서 새로 자리를 잡는 일이 있어서는 안
-된다. 그래서 |quilt|가 살림살이를 미리 다 잡아 둔다. 앞쪽 절반은 문제 자체이고
-뒤쪽 절반은 하한이 노드마다 되풀이해 쓰는 것들이다.
-@<자료 구조@>=
+@ The function in |Bound| is called at every node of the search, so it must not
+allocate new memory. Therefore a |quilt| has everything it needs set up in
+advance. The first few fields describe the problem and the choice of the bound,
+and the rest are used by the bound over and over again at every node.
+@<Data structures@>=
 type quilt struct {
-	n, N   int // 조각 크기의 최대값, 판의 변
-	lo, hi int // 한가운데 구역은 |lo| 이상 |hi| 미만
+	n, N   int // largest size of a piece, and side of the board
+	lo, hi int // the region runs from |lo| up to but not including |hi|
 
-	usePiece bool // 남은 조각 하한을 쓰는가
-	useCell  bool // 갇힌 칸 하한을 쓰는가
+	usePiece bool // do we use the bound from remaining pieces?
+	useCell  bool // do we use the bound from trapped cells?
 
-	kind []int8   // 아이템 번호 $\to$ 0 아직 모름, 1 조각, 2 칸
-	rc   [][2]int // 칸 아이템의 번호 $\to$ 그 칸의 좌표
+	kind []int8   // by item number: 0 unknown, 1 piece, 2 cell
+	rc   [][2]int // by item number: coordinates of the cell
 
-	cell  [][2]int // 살아 있는 칸들의 좌표
-	cost  []int    // 그 칸을 덮을 수 있는 가장 싼 옵션의 값
-	taken [][2]int // 그 가운데 서로 멀리 떨어지게 고른 것들
-	need  []int    // 조각 아이템의 번호 $\to$ 앞으로 몇 장 더 놓아야 하는가
-	free  []int    // 조각 아이템의 번호 $\to$ 공짜로 놓을 자리가 몇인가
-	piece []int    // 살아 있는 조각 아이템들
+	cell  [][2]int // coordinates of the cells still alive
+	cost  []int    // cost of the cheapest option for that cell
+	taken [][2]int // cells chosen far apart from each other
+	need  []int    // by item number: how many more pieces to place
+	free  []int    // by item number: how many free positions are left
+	piece []int    // piece items still alive
 }
 
-const big = 1 << 20 // 어떤 실제 값보다도 크다
+const big = 1 << 20 // larger than any real cost
 
-@ 아이템은 조각 $n$개와 칸 $N^2$개이고 번호가 1부터 매겨지므로 배열은 하나씩
-길게 잡는다. 칸 쪽 세 배열은 노드마다 길이가 달라지므로 자리만 잡아 두고
-길이는 0에서 시작한다.
-@<명령줄을 읽는다@>=
+@ There are $n$ piece items and $N^2$ cell items, numbered from~1, so we make
+the arrays one element longer. The last four have a different length at every
+node, so we only reserve space for them and start with length~0.
+@<Read the command line@>=
 nitem := *n + N*N + 1
 q.kind = make([]int8, nitem)
 q.rc = make([][2]int, nitem)
@@ -434,7 +466,7 @@ q.cost = make([]int, 0, N*N)
 q.taken = make([][2]int, 0, N*N)
 q.piece = make([]int, 0, *n)
 
-@ @<함수들@>=
+@ @<Functions@>=
 func abs(x int) int {
 	if x < 0 {
 		return -x
@@ -442,29 +474,31 @@ func abs(x int) int {
 	return x
 }
 
-@* 판을 그리기.
-덮개를 하나도 못 받는 일은 구역과 상관이 없다. 구역이 아무리 넓어도 값이 가장
-작은 덮개는 있게 마련이므로, 아무것도 못 받았다면 파티지 자체가 안 풀리는
-차수라는 뜻이다. $n$이 일곱 이하가 그렇다.
-@<판을 그린다@>=
+@* Drawing the board.
+If we did not receive any cover, the region has nothing to do with it. No matter
+how large the region is, one of the covers has the smallest cost. So if we have
+nothing, the partridge puzzle itself has no solution for this~$n$. That happens
+when $2\le n\le7$.
+@<Draw the board@>=
 if best == nil {
-	fmt.Printf("%d차 파티지에는 해가 없다 (노드 %d개, %v)\n",
+	fmt.Printf("the partridge puzzle of order %d has no solution (%d nodes, %v)\n",
 		*n, m.Nodes(), took.Round(time.Millisecond))
 	return
 }
-@<조각을 판에 옮겨 놓는다@>
-@<구역 테두리와 함께 판을 찍는다@>
-fmt.Printf("갇힌 조각 %d개, 노드 %d개, %v", q.costOf(best), m.Nodes(),
+@<Put the pieces on the board@>
+@<Print the board with the border of the region@>
+fmt.Printf("trapped pieces: %d, %d nodes, %v", q.costOf(best), m.Nodes(),
 	took.Round(time.Millisecond))
 if ctx.Err() != nil {
-	fmt.Print(" (시간이 다 되어, 이보다 나은 것이 없다는 보장은 없다)")
+	fmt.Print(" (time ran out, so there may be something better)")
 }
 fmt.Println()
 
-@ 칸마다 그 칸을 덮은 조각의 변을 적어 둔다. 같은 크기의 조각이 나란히 놓이면
-둘이 한 덩이로 보이겠지만, 파티지 판을 읽는 데는 이만한 그림으로 넉넉하다.
-테두리를 제대로 그린 것은 \.{examples/partridge}에 있다.
-@<조각을 판에 옮겨 놓는다@>=
+@ We write into each cell the side of the piece that covers it. When two pieces
+of the same size are next to each other, they will look like a single lump, but
+this picture is good enough for reading a partridge board. For a drawing with
+proper borders, see \.{examples/partridge}.
+@<Put the pieces on the board@>=
 size := make([][]int, N)
 for i := range size {
 	size[i] = make([]int, N)
@@ -478,30 +512,31 @@ for _, opt := range best {
 	}
 }
 
-@ 칸 하나를 두 글자로 그린다. 앞 글자는 세로 테두리 자리이고 뒤 글자가 변의
-숫자다. 그러면 구역의 세로 테두리가 칸과 칸 사이에 제자리를 얻는다. 가로
-테두리는 줄을 따로 하나 뽑아 그린다.
-@<구역 테두리와 함께 판을 찍는다@>=
+@ We draw each cell with two characters. The first is a place for a vertical
+border, and the second is the digit for the side. This way the vertical borders
+of the region have a place of their own between the cells. For the horizontal
+borders we print separate lines.
+@<Print the board with the border of the region@>=
 rule := []byte(strings.Repeat(" ", 2*N+1))
 for k := 2 * q.lo; k <= 2*q.hi; k++ {
 	rule[k] = '-'
 }
 rule[2*q.lo], rule[2*q.hi] = '+', '+'
 
-@ @<구역 테두리와 함께 판을 찍는다@>=
+@ @<Print the board with the border of the region@>=
 row := make([]byte, 2*N+1)
 for i := 0; i < N; i++ {
 	if i == q.lo {
 		fmt.Println(string(rule))
 	}
-	@<한 줄을 채워 찍는다@>
+	@<Fill one row and print it@>
 	if i == q.hi-1 {
 		fmt.Println(string(rule))
 	}
 }
 fmt.Println()
 
-@ @<한 줄을 채워 찍는다@>=
+@ @<Fill one row and print it@>=
 inside := i >= q.lo && i < q.hi
 for j := 0; j <= N; j++ {
 	row[2*j] = ' '
@@ -514,154 +549,190 @@ for j := 0; j <= N; j++ {
 }
 fmt.Println(string(row))
 
-@* 재 보기.
-$n=8$, 곧 $36\times36$ 판에서 구역의 변 $z$를 늘려 가며 재 본 것이다. 시간
-제한은 2분을 주었다. 엔진이 세금을 걷고 예산 밖 옵션을 쓸어 내게 된
-뒤(2026년 9월)에 다시 잰 것이다.
+@* Measurements.
+Here are the results for $n=8$, that is, for the $36\times36$ board, as the side
+$z$ of the region grows. The time limit was two minutes. I measured these again
+in September 2026, after the solver had learned to levy a tax and to sweep away
+the options that are over budget.
 $$\vbox{\halign{\hfil$#$\quad&\hfil$#$\quad&\hfil#\quad&\hfil#\quad
 &\hfil#\quad&\hfil#\quad&\hfil#\quad&\hfil#\cr
 \noalign{\hrule\smallskip}
-z&\hbox{최소}&\hbox{세금만}&&\hbox{남은 조각}&&\hbox{갇힌 칸}&\cr
+z&\hbox{min}&\hbox{tax only}&&\hbox{pieces}&&\hbox{cells}&\cr
 \noalign{\smallskip\hrule\smallskip}
 8&0&7{,}347&139{\rm ms}&7{,}347&1.76{\rm s}&7{,}347&1.78{\rm s}\cr
 10&0&8{,}700&150{\rm ms}&8{,}700&1.95{\rm s}&8{,}700&1.95{\rm s}\cr
 12&0&9{,}128&156{\rm ms}&9{,}128&2.09{\rm s}&9{,}128&2.06{\rm s}\cr
-14&{\le}1&8{,}467{,}190&\hbox{$>$2분}&334{,}248&\hbox{$>$2분}&
-336{,}791&\hbox{$>$2분}\cr
+14&{\le}1&8{,}467{,}190&\hbox{$>$2 min}&334{,}248&\hbox{$>$2 min}&
+336{,}791&\hbox{$>$2 min}\cr
 16&1&7{,}413&132{\rm ms}&7{,}413&1.74{\rm s}&7{,}413&1.77{\rm s}\cr
 \noalign{\smallskip\hrule}
 }}$$
-왼쪽 숫자가 노드 수이고 오른쪽이 걸린 시간이다. ``$>$2분''은 제한에 걸려
-물러났다는 뜻이고, 그 줄의 노드 수는 2분 동안 밟은 것일 뿐이니 가지치기의
-세기가 아니라 밟는 속도를 잰 것으로 읽어야 한다.
+In each pair of columns, the number of nodes is on the left and the time is on
+the right. The columns ``pieces'' and ``cells'' are for the bounds from
+remaining pieces and from trapped cells. The entry ``$>$2 min'' means that the
+search was stopped by the time limit. The numbers of nodes in that line are only
+the nodes visited in two minutes, so they tell us about the speed of the search
+and not about the strength of the pruning.
 
-@ 표가 하는 말은 세 마디다.
+@ The table tells us three things.
 
-첫째, $z$가 열둘 이하면 하한이 {\it 짐이다}. 값이 0인 덮개가 금방 나오고,
-그러면 최선값이 0이 되어 가지치기 조건---이제껏 쌓인 값에 남은 값의 하한을
-더한 것이 최선값 이상이면 접는다---이 어느 가지에서나 곧바로 참이 된다. 값이
-음수일 수 없으니 뿌리에서 이미 참이다. 남은 나무가 통째로 죽는다. 하한이
-할 일이 없는데 노드마다 훑는 값만 문다. 0.16초에 끝날 일이 2초 남짓이 된다.
-하한을 늘 켜 두는 것이 언제나 옳지는 않다는 이야기는
-\.{examples/transversal}에서도 했는데, 여기서는 더 노골적이다.
+First, if $z$ is 12 or less, a lower bound is {\it a burden}. A cover of cost~0
+turns up soon, and then the best cost is~0. We cut off a branch when the cost so
+far, plus a lower bound on the cost still to come, is at least the best cost;
+and now this is true in every branch. Since costs are never negative, it is
+already true at the root. The whole rest of the tree dies. The bound has nothing
+to do, but we pay for a scan at every node. A job that could be done in 0.16
+seconds takes two seconds. I said in \.{examples/transversal} too that it is not
+always right to keep a lower bound switched on, but here it is even more
+obvious.
 
-둘째, $z=16$은 {\it 하한을 달지 않아도\/} 0.13초에 끝난다. 이 글을 처음 쓸
-때는 그렇지 않았다. 하한 없이는 2분에 641만 노드를 밟고도 끝내지 못했고, 갇힌
-칸 하한을 달아야 1.9초에 7923 노드로 끝났다. 까닭은 앞에서 손으로 셈한
-그대로였다. 구역의 변이 $z=16$이면 갇힌 칸이 $2\times2$로 생기고, 그 칸을
-덮는 조각은 반드시 1을 문다. 그러니 최선값이 1이 된 순간 뿌리에서 이미
-$0+1\ge1$이 되어 나무가 통째로 죽는다. 그 뒤로 엔진이 커누스의 {\tt DLX5}에서
-세금을 빌려 오면서 판이 바뀌었다. 그 이야기는 절을 따로 두어 적는다. 이제 세 열의
-노드 수는 끝까지 간 줄에서 모두 같다. 하한 둘 다 이 표에서는 노드를 한 개도
-줄이지 못하고 시간만 열세 배 가까이 더 든다.
+Second, $z=16$ finishes in 0.13 seconds {\it without any bound of ours}. That
+was not so when I first wrote this document. At that time, the search without a
+bound visited 6.41 million nodes in two minutes and still did not finish, while
+the bound from trapped cells finished the job in 1.9 seconds, with 7923 nodes.
+The reason was what we worked out by hand. If $z=16$, there is a $2\times2$
+square of trapped cells, and the pieces that cover them must pay at least~1. So
+at the moment when the best cost becomes~1, we have $0+1\ge1$ at the root, and
+the whole tree dies. Then the solver borrowed the tax from Knuth's {\tt DLX5},
+and everything changed. I tell that story in the next section. Now all three
+columns have the same number of nodes in every line that runs to the end.
+Neither of the two bounds saves a single node in this table, and they make the
+search about thirteen times slower.
 
-셋째, 남은 조각 하한은 엔진이 세금을 걷기 전부터 이미 {\it 값을 하지
-못했다}. 까닭을 알고 보면 당연하다. 조각
-하나가 갇힐지 말지는 {\it 놓는 자리\/}가 정해져야 갈리는데, 크기별로 뭉뚱그리는
-셈법은 그 자리를 못 본다. 크기 $k$짜리를 놓을 자리가 판 전체에 아직 수백 군데
-남아 있는 한 공짜인 자리도 얼마든지 있으므로 $t-u$는 언제나 0이다. |Need|를
-쓸 자리를 찾다가 지은 하한인데, 정직하게 적자면 여기서는 아니었다. 그래도
-깃발로 남겨 두었다---하한이 헛돌 때 표가 어떻게 생기는지도 볼 만한 것이다.
+Third, the bound from remaining pieces {\it was not worth its price\/} even
+before the solver levied a tax. The reason is clear once we see it. Whether a
+piece is trapped depends on {\it where\/} we put it, but a count that lumps
+together all pieces of one size cannot see the position. As long as there are
+hundreds of positions left on the board for size~$k$, there are plenty of free
+ones too, so $t-u$ is never positive. I built this bound because I was looking
+for a place to use |Need|, and to be honest, this was not the place. I have left
+it in as a flag all the same, because it is also worth seeing what a table looks
+like when a bound spins its wheels.
 
-@ 이제 세금 이야기다. 커누스의 {\tt DLX5}는 옵션에 값을 매기는 정확 덮개
-솔버인데, 입력을 읽자마자 주 아이템마다 세금을 걷는다. 아이템을 덮는 옵션들
-가운데 가장 싼 것의 값을 그 아이템의 세금으로 정하고, 그 아이템을 덮는 옵션마다
-그만큼 값을 깎는다. 어느 덮개든 그 아이템을 꼭 한 번 덮으므로 모든 덮개가 똑같이
-그만큼 싸지고, 가장 싼 덮개는 여전히 가장 싼 덮개다. 그러고 나면 아직 덮이지
-않은 아이템들의 세금 합이 앞으로 치를 값의 하한이 된다. 옵션을 하나도 들여다보지
-않고 얻는 하한이다. 엔진의 |Minimize|가 이제 이것을 늘 한다. 다중도가 있는
-|MCC|에서는 덮이는 횟수가 정해진 아이템에만 걷는데, 이 글의 아이템은 조각이든
-칸이든 모두 그렇다.
+@ Now for the tax. Knuth's {\tt DLX5} is an exact cover solver for options with
+costs, and it levies a tax on every primary item as soon as it has read the
+input. The tax on an item is the cost of the cheapest option that covers it, and
+the cost of every option that covers it goes down by that amount. Every cover
+covers the item exactly once, so all the covers become cheaper by the same
+amount, and the cheapest cover is still the cheapest. Once this has been done
+for all the items, the sum of the taxes on the items not yet covered is a lower
+bound on the cost still to come. We get this bound without looking at a single
+option. The method |Minimize| now always does this. With the multiplicities of
+|MCC|, it taxes only the items whose number of coverings is fixed; but that is
+true of all the items in this program, pieces and cells alike.
 @^Knuth, Donald Ervin@>
 
-그러면 갇힌 칸의 세금은 얼마인가. 갇힌 칸을 덮는 옵션은 죄다 값이 1이므로 그
-칸의 세금은 1이다. 그런데 $z=16$이면 갇힌 칸이 넷인데도 세금은 넷을 합쳐 1만
-걷힌다. 첫 칸에서 1을 걷고 나면 그 칸을 덮는 옵션은 모두 값이 0으로 깎인다.
-둘째 칸을 덮는 옵션 가운데에는 첫 칸까지 함께 덮는 것이 있으니, 둘째 칸에서
-가장 싼 옵션은 이미 0이다. 셋째, 넷째 칸도 마찬가지다. 조각 하나가 여러 칸을
-함께 덮으면 한 번만 문다는 것, 곧 갇힌 칸 하한이 체비쇼프 거리로 칸을 걸러 가며
-조심하던 바로 그 사정을 세금은 저절로 헤아린다. 뿌리에서 걷힌 세금의 합이 꼭
-1이고, 최선값이 1이 되는 순간 뿌리에서 가지가 접힌다.
+So what is the tax on a trapped cell? Every option that covers a trapped cell
+costs~1, so the tax should be~1. But when $z=16$ there are four trapped cells,
+and the tax on all four of them together is only~1. After we have levied~1 on
+the first cell, the cost of every option that covers it has gone down to~0. Some
+of the options that cover the second cell also cover the first, so the cheapest
+option of the second cell already costs~0. The same goes for the third cell and
+the fourth. If one piece covers several cells, it pays only once. This is
+exactly what the bound from trapped cells was so careful about when it used the
+Chebyshev distance to pick its cells, and the tax takes care of it
+automatically. The total tax at the root is exactly~1, and at the moment when
+the best cost becomes~1, the search is cut off at the root.
 
-앞에서 손으로 한 셈을 프로그램에 옮긴 것이 갇힌 칸 하한이었다면, 세금은 그 셈을
-한 줄도 적지 않고 해낸다. 세금이 모르는 것은 하나뿐이다. 입력을 읽을 때 한 번
-걷고 끝이므로, 탐색이 진행되면서 {\it 새로 갇히는\/} 칸은 보지 못한다. 세금만
-걷던 동안에는 갇힌 칸 하한이 그 덕에 노드를 조금 덜 밟았다(7923 대 8718).
+The bound from trapped cells was our calculation by hand, turned into a program.
+The tax does the same calculation, and we do not have to write a single line for
+it. There is only one thing that the tax does not know. It is levied once, when
+the input is read, so it does not see the cells that {\it become trapped\/} as
+the search goes on. While the solver had only the tax, the bound from trapped
+cells visited somewhat fewer nodes for that reason (7923 against 8718).
 
-그 하나마저 {\it 쓸기\/}가 가져갔다. 엔진은 이제 마디마다 예산을 계산한다.
-최선값에서 이제껏 쌓인 값과 아직 걷을 세금을 뺀 것이다. 그리고 순값이 예산을
-넘는 옵션을 집합에서 지운다. 최선값이 1인데 아직 세금이 걷히지 않은 판이라면
-예산은 1이고, 값 1인 옵션은 모두 지워진다. 그러고 나서 옵션이 하나도 남지 않은
-칸이 곧 새로 갇힌 칸이고, 가지는 그 자리에서 죽는다. 갇힌 칸 하한이 노드마다
-판을 훑어 알아내던 것을 엔진은 옵션을 지우는 김에 알아낸다. 그래서 표의 세 열은
-노드 수가 같다.
+Then the {\it sweep\/} took away even that. The solver now computes a budget at
+every node: the best cost, minus the cost so far, minus the tax still due. And
+it deletes from the sets all the options whose net cost is not under the budget.
+Suppose that the best cost is~1 and that we are at a node where nothing has been
+paid and no tax is due. Then the budget is~1, and all the options that cost~1
+are deleted. If a cell has no options left after that, it is a cell that has
+just become trapped, and the branch dies on the spot. What the bound from
+trapped cells learns by scanning the board at every node, the solver learns
+while it is deleting options anyway. That is why the numbers of nodes in the
+three columns of the table are the same.
 
-나는 이 글의 알맹이를 이 하한에 두었는데, 그 알맹이를 엔진이 공짜로 다
-가져가 버렸다. 서운하기보다는 반갑다. 좋은 착상은 결국 더 낮은 층으로 내려가
-모두의 것이 된다. 갇힌 칸 하한에 아직 남은 몫이 있다면 멀리 떨어진 칸 여럿이
-{\it 함께\/} 갇혀서 저마다 1씩 무는 경우다. 칸 하나씩만 보는 쓸기는 그 합을 모른다.
-다만 이 표에서는 그런 일이 한 번도 값을 하지 않았다.
+I wanted this bound to be the heart of this document, and the solver has taken
+that heart away and does the same work for free. But I am more pleased than sad.
+In the end, a good idea moves down to a lower layer and belongs to everybody. If
+there is anything left for the bound from trapped cells to do, it is the case
+where several cells far apart are trapped {\it together}, and each of them must
+pay~1. The sweep looks at one cell at a time, and does not know that sum. But in
+this table that never made a difference.
 
-@ $z=14$가 남는다. 손으로 한 셈은 $z\le14$면 텅 빈 심장이 있을 {\it 수도\/}
-있다고만 말한다. 프로그램은 값이 1인 덮개를 2초 만에 찾아내고는, 15분 동안
-220만 노드를 밟도록 0을 찾지도 못하고 1이 최소임을 증명하지도 못한다.
-$z=12$에서 0, $z=16$에서 1이므로 답은 0 아니면 1인데, 어느 쪽인지 모른다.
-$14=2n-2$는 갇힌 칸이 막 생기려는 바로 그 경계이고, 하한이 뿌리에서 0을
-돌려주는 마지막 지점이다. 세금도 여기서는 거들지 못한다. 뿌리에 갇힌 칸이
-없으니 걷힐 세금이 0이다. 쓸기는 한 가지를 해 주는데, 그것이 문제를 오히려
-또렷하게 드러낸다. 값 1인 덮개가 나오고 나면 예산이 1이 되어, 값 1인 옵션이
-하나도 남김없이 지워진다. 그다음 남는 물음은 {\it 공짜 옵션만으로 판을 덮을 수
-있는가\/}라는 순수한 정확 덮개 문제다. 값도 한정도 더는 할 일이 없는데, 그것조차
-2분 안에 끝나지 않는다. 하한이 손을 놓는 자리와 문제가 어려워지는 자리가
-정확히 겹친다.
+@ That leaves $z=14$. Our calculation by hand says only that a hollow heart {\it
+may\/} exist if $z\le14$. The program finds a cover of cost~1 within two
+seconds, but then it visits 2.2~million nodes in 15~minutes, and neither finds
+a~0 nor proves that 1 is the minimum. We have 0 for $z=12$ and 1 for $z=16$, so
+the answer is 0 or~1, but we do not know which. The value $14=2n-2$ is precisely
+the border where trapped cells are about to appear, and the last one where the
+bound returns~0 at the root. The tax cannot help us here either. There are no
+trapped cells at the root, so the tax to be levied is~0. The sweep does one
+thing for us, and it only makes the difficulty clearer. Once we have a cover of
+cost~1, the budget is~1, and every single option that costs~1 is deleted. What
+remains is a pure exact cover problem: {\it Can we cover the board with free
+options only?\/} The costs and the bounds have nothing more to do, and yet even
+that problem does not finish in two minutes. The place where the lower bound
+gives up and the place where the problem becomes hard are exactly the same.
 
-@ 이 프로그램이 앞선 글과 어떻게 다른지 적어 두는 것이 좋겠다.
-\.{examples/transversal}에서 하한은 {\it 완화된 문제의 정확한 최적값\/}이었다.
-기호를 잊으면 배정 문제가 남고 헝가리안이 그것을 정확히 푼다. 여기
-하한은 그런 것이 아니다. 갇힌 칸을 서로 멀리 떨어지게 고르는 일은 그 자체로
-독립집합 문제이고, 여기서는 욕심껏 훑는 것으로 갈음한다. 정확한 완화를 풀
-길이 있는 문제와 그렇지 않은 문제의 차이다.
+@ I should say how this program differs from the one in
+\.{examples/transversal}. There the lower bound was {\it the exact optimum of a
+relaxed problem}. If we forget the symbols, an assignment problem remains, and
+the Hungarian algorithm solves it exactly. The lower bound here is not of that
+kind. To choose trapped cells that are far apart is an independent set problem
+in itself, and here we make do with a greedy scan. That is the difference
+between a problem that has a relaxation we can solve exactly and one that has
+not.
 
-세금과 쓸기가 들어온 뒤로는 두 글의 결말이 모두 물러났다. 헝가리안이 줄여
-주던 노드의 대부분은 세금과 쓸기만으로도 줄고(그 이야기는
-\.{examples/transversal}에 적었다), 갇힌 칸 하한이 해내던 일은 엔진이 공짜로
-다 해낸다. 그래도 하한의 값어치는 정확함이 아니라 {\it 무엇을 알아채느냐\/}에
-있다는 말은 그대로 남는다. 다만 이렇게 고쳐 적어야 한다. 기하가 {\it 처음부터\/}
-정해 놓은 사실은 세금이, 탐색이 진행되면서 칸 하나에 {\it 새로\/} 생기는
-사실은 쓸기가 알아챈다. 손으로 짓는 하한이 값을 하려면 그 너머, 여러 아이템을
-{\it 함께\/} 보아야 드러나는 사실을 알아채야 한다. 헝가리안이 여전히 값을 하는
-것은 행 전체와 열 전체를 함께 보기 때문이다.
+Since the tax and the sweep came in, both stories have a humbler ending. Most of
+the nodes that the Hungarian algorithm used to save are also saved by the tax
+and the sweep alone, as I explain in that document, and the solver does for free
+everything that the bound from trapped cells used to do. I still believe that
+the value of a lower bound is not in its precision but in {\it what it notices}.
+But now I have to put it like this. The tax notices the facts that the geometry
+has settled {\it from the beginning}, and the sweep notices the {\it new\/}
+facts about a single cell that arise as the search goes on. A bound that we
+build by hand has to go beyond that to be worth its price. It must notice the
+facts that can be seen only by looking at several items {\it together}. The
+Hungarian algorithm is still worth its price because it looks at all the rows
+and all the columns together.
 
-@* 남은 물음.
-파티지에 값을 매기는 길은 이것 말고도 여럿이다. 재 보다가 벽에 부딪힌 것까지
-적어 둔다.
+@* Open questions.
+There are several other ways to put costs on the partridge puzzle. Here they
+are, including those where I ran into a wall.
 \smallskip
 {\parindent=2em
-\item{1.} {\it $z=14$.} 위에 적은 그대로다. 텅 빈 심장이 있을 수 있는 가장 큰
-구역이 $12$인지 $14$인지를 아직 모른다.
-\item{2.} {\it 큰 조각을 가운데로.} 조각마다 넓이 곱하기 판 한가운데까지의
-거리를 값으로 매겨 보았다. 값이 성겨서 가지치기가 듣지 않는다. 뿌리 하한
-30240에 찾은 최선 45834로 34퍼센트가 벌어진 채 끝난다. 값이 칸마다 쪼개지는
-꼴이므로 수송 문제로 완화하면 훨씬 센 하한이 나올 법한데, 노드마다 그것을 풀
-값을 감당할 수 있을지는 재 보아야 안다.
-\item{3.} {\it 네 귀퉁이.} 판의 네 귀퉁이를 모두 $8\times8$이 차지하게 할 수
-있는가. 값을 매기기는 쉬운데(귀퉁이를 차지한 $8\times8$ 아닌 조각마다 1)
-옵션 넉 장으로 값이 갈리므로 값이 지나치게 성기다. 4분 동안 76개의 해를 뽑아
-보았더니 그 가운데 가장 좋은 것이 1이었다. 0인지 1인지는 모른다.
-\item{4.} {\it 이음매 없는 판.} 판을 가로지르되 어느 조각도 자르지 않는 직선을
-{\it 단층\/}({\it fault line\/})이라 한다. 단층이 하나도 없는 파티지 판이 있는가.
-이것은 값매김으로 옮기기가 어렵다. 단층이 있고 없고는 옵션 하나로 갈리는 일이
-아니라 판 전체를 보아야 아는 성질이기 때문이다. 부 아이템에 색을 써서 옮길 수
-있을 것도 같은데 아직 모양을 못 잡았다.
-\item{5.} {\it 더 큰 차수.} $n=9$면 판이 $45\times45$가 되고 옵션이 만 오천
-개를 넘는다. 해는 훨씬 많아지므로 값이 0인 덮개는 오히려 쉽게 나올 법도 하다.
-갇힌 칸이 생기는 경계도 $z=2n-2=16$으로 밀린다.\par}
+\item{1.} {\it $z=14$.} This is the case described above. We do not yet know
+whether the largest region with a hollow heart has side $12$ or~$14$.
+\item{2.} {\it Big pieces in the center.} I tried to give each piece a cost
+equal to its area times its distance from the center of the board. The costs are
+too thin, and the pruning does not work. The bound at the root is 30240 and the
+best cover found costs 45834, so the search ends with a gap of 34~percent. Such
+a cost can be split up among the cells, so we could relax the problem to a
+transportation problem and probably get a much stronger bound. But only an
+experiment will tell whether we can afford to solve that at every node.
+\item{3.} {\it The four corners.} Can all four corners of the board belong to
+$8\times8$ pieces? It is easy to set the costs: Every piece that takes a corner
+and is not $8\times8$ costs~1. But then only four options of a cover decide its
+cost, so the costs are much too thin. In four minutes I got 76 solutions, and
+the best of them cost~1. I do not know whether the minimum is 0 or~1.
+\item{4.} {\it Boards without a seam.} A straight line that runs across the
+whole board without cutting any piece is called a {\it fault line}. Is there a
+partridge board without any fault lines? It is hard to express this with costs,
+because whether there is a fault line does not depend on single options; we have
+to look at the whole board. Perhaps it can be done with colors on secondary
+items, but I have not found the way yet.
+\item{5.} {\it Larger orders.} If $n=9$, the board is $45\times45$ and there are
+more than fifteen thousand options. There are many more solutions, so a cover of
+cost~0 may even be easier to find. And the largest region without trapped cells
+goes up to $z=2n-2=16$, or rather to~15, since $z$ must be odd like~$N$.\par}
 
-@ 하나 덧붙이자면, 이 글에서 얻은 교훈은 하한에 관한 것이라기보다 {\it 값\/}에
-관한 것이다. 분기한정이 일을 하려면 값이 촘촘해야 한다. 옵션 여덟 장 가운데
-일곱 장이 공짜인 값매김에는 이길 상대가 늦게 나타나고, 나타나도 부분 덮개가
-그 상대를 넘어설 일이 없어 가지가 접히지 않는다. 문제를 값매김으로 옮길 때
-고를 것이 여럿이라면, 옮기기 쉬운 것보다 값이 고루 퍼지는 것을 고르는 편이
-낫다.
+@ One more remark. The lesson that I learned from this program is not so much
+about lower bounds as about {\it costs}. If we want branch and bound to work,
+the costs must be dense. When nearly all the options are free, a good rival
+turns up late; and when it does turn up, the partial covers never go over its
+cost, so no branches are cut off. If there are several ways to express a problem
+with costs, it is better to choose the one that spreads the costs evenly than
+the one that is easiest to write down.
 
-@* 색인.
+@* Index.
