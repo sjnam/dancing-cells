@@ -1,54 +1,64 @@
-\input kotexgweb
-
-\def\title{랭퍼드 짝짓기}
+\def\title{Langford Pairs}
 
 @s Option int
 @s Reader int
 
-@* 들어가며.
-1958년에 C.~Dudley Langford는 어린 아들이 색깔 나무토막을 가지고 노는 것을
-지켜보다가 한 가지를 알아챘다. 아이가 같은 색 토막 두 개씩 여섯 개를 늘어놓았는데,
-빨강 둘 사이에는 토막이 하나, 파랑 둘 사이에는 둘, 초록 둘 사이에는 셋이
-놓여 있었다. 아버지는 그것을 수의 문제로 바꾸어 적었다.
+@* Introduction.
+C.~Dudley Langford, a Scottish mathematician, once noticed something while his
+little boy was playing with colored blocks. The boy had stacked up six blocks,
+two of each color, in such a way that there was one block between the two red
+ones, two between the blue ones, and three between the yellow ones. The father
+turned this observation into a problem about numbers, and published it in {\sl
+The Mathematical Gazette\/} in 1958.
 @^Langford, C. Dudley@>
 
-$1$부터 $n$까지의 수를 저마다 두 번씩 써서 $2n$자리에 늘어놓되, 두 개의 $k$
-사이에 정확히 $k$개가 오도록 하라. $n=4$이면 이런 답이 있다.
+The task is to put the numbers from 1 to~$n$, each of them used twice, into a row
+of $2n$ places, so that exactly $k$ other numbers stand between the two $k$'s.
+For example, here is a solution for $n=4$:
 $$\hbox{\tt 2 3 4 2 1 3 1 4}$$
-두 개의 \.2 사이에 한 자리(\.3), 두 개의 \.3 사이에 두 자리(\.4와 \.2), 두 개의
-\.4 사이에 세 자리, 두 개의 \.1 사이에 한 자리도 없이 붙어 있지 않고 하나가
-있다. 이런 늘어놓기를 {\it 랭퍼드 짝짓기\/}라 한다.
+One number (\.3) stands between the two \.1s; two numbers (\.3 and~\.4) stand
+between the \.2s; three stand between the \.3s, and four between the \.4s. The
+pairs in such an arrangement are called {\it Langford pairs}.
 
-@ 이 문제는 $n$이 4로 나누어 0이나 3이 남을 때만 풀린다. 까닭은 간단한 셈으로
-나온다. 수 $k$가 자리 $p$와 $p+k+1$에 놓인다고 하면 두 자리의 합은 $2p+k+1$이니
-홀짝은 $k+1$을 따른다. 모든 $k$에 대해 자리의 합을 더하면 $1+2+\cdots+2n=n(2n+1)$이
-되어야 하는데, 이것을 $k$가 홀수인 것과 짝수인 것으로 나누어 세어 보면
-$n\equiv0$ 또는 $3\pmod4$라야 앞뒤가 맞는다. $n=4$에 답이 있고 $n=5$, $6$에는
-없는 것이 그래서다.
+@ The problem can be solved only when $n$ leaves a remainder of 0 or~3 when
+divided by~4. A simple calculation shows why. If the number $k$ occupies places
+$p_k$ and $p_k+k+1$, the sum of its two places is $2p_k+k+1$. The sum over all $k$
+must be $1+2+\cdots+2n=n(2n+1)$, because every place is filled exactly once.
+Therefore
+$$2(p_1+p_2+\cdots+p_n)=n(2n+1)-{n(n+3)\over2}={n(3n-1)\over2},$$
+and $n(3n-1)$ must be a multiple of~4. That happens precisely when
+$n\equiv0$ or $3\pmod4$. The condition holds for $n=4$, where we have just seen
+a solution. It fails for $n=5$ and $n=6$, so those cases have no solutions at
+all.
 
-@ 정확 덮개로 옮기는 길은 곧이곧대로다. 덮어야 할 것이 두 갈래 있다. 수
-$1,\ldots,n$은 저마다 꼭 한 번 놓여야 하고, 자리 $1,\ldots,2n$도 저마다 꼭 한
-번 채워져야 한다. 그러니 항목을 $3n$개 둔다---수 $n$개와 자리 $2n$개. 옵션 하나는
-``수 $k$를 자리 $j$와 $j+k+1$에 놓는다''는 뜻으로, 항목 셋을 품는다.
-$$\hbox{\tt k\quad s\it j\quad\tt s\it(j+k+1)}$$
-부 항목은 없다. 색도 쓰지 않는다. 이보다 더 맨몸인 정확 덮개 문제는 찾기
-어렵다.
+@ The way to turn this into an exact cover problem is as direct as can be. There
+are two kinds of things to cover: Each of the numbers $1$, \dots,~$n$ must be
+placed exactly once, and each of the places $1$, \dots,~$2n$ must be filled
+exactly once. So there are $3n$ items, namely $n$ numbers and $2n$ places. An
+option means ``put the number $k$ into places $j$ and $j+k+1$,'' and it contains
+three items:
+$$\hbox{$k$\qquad\.s$j$\qquad\.s$(j+k+1)$}$$
+There are no secondary items and no colors. It would be hard to find an exact
+cover problem with less decoration than this one.
 
-@ 다만 그대로 두면 답이 늘 짝으로 나온다. 늘어놓기를 좌우로 뒤집은 것도
-랭퍼드 짝짓기이기 때문이다. 위의 \.{2 3 4 2 1 3 1 4}를 뒤집은
-\.{4 1 3 1 2 4 3 2}도 답이다. 둘 중 하나만 세려면 어느 수 하나를 붙들어 왼쪽
-절반에만 놓게 하면 된다.
+@ If we stopped there, however, the solutions would always come in pairs,
+because the left-right reversal of an arrangement is another one that works. The
+reversal of \.{2 3 4 2 1 3 1 4} is \.{4 1 3 1 2 4 3 2}, for instance, and that
+is a solution too. To get only one solution from every such pair, we can pick
+one of the numbers and confine it to the left half of its possible positions.
 
-아무 수나 되는 것은 아니다. 뒤집기는 자리 $p$를 $2n+1-p$로 보내므로, 수 $k$의
-두 자리 $p$와 $p+k+1$이 저 자신으로 되돌아오려면 $p+(p+k+1)=2n+1$, 곧 $2p=2n-k$
-라야 한다. $k$가 홀수면 이럴 수가 없다. 그러니 {\bf 홀수}를 하나 골라야 하고,
-큰 쪽이 옵션을 적게 가지니 가장 큰 홀수를 고른다---$n$이 홀수면 $n$, 짝수면
-$n-1$이다. 그 수를 $v$라 하면 뒤집기는 첫 자리 $j$를 $2n-v-j$로 보내므로, 짝을
-이루는 두 자리의 합이 늘 같은 값이 되어 $j\le n/2$가 그중 정확히 하나만
-남긴다.
+Not every number will do. Reversal takes place $p$ to place $2n+1-p$, so the
+places $p$ and $p+k+1$ of the number $k$ are merely exchanged when
+$p+(p+k+1)=2n+1$, that is, when $2p=2n-k$. This cannot happen when $k$ is odd.
+So we must choose an {\it odd\/} number, and we choose the largest one, because
+larger numbers have fewer options. Let us call it~$v$; it is $n$ when $n$ is
+odd, and $n-1$ when $n$ is even. Reversal takes its first place $j$ to $2n-v-j$.
+The sum of those two first places is $2n-v$, which is $n$ when $n$ is odd and
+$n+1$ when $n$ is even. This sum is always odd, and therefore exactly one of the
+two first places satisfies $j\le n/2$.
 
-@ 뼈대는 짧다. 명령줄에서 $n$을 받고, 문제를 만들어 풀고, 답을 자리 차례로
-늘어놓는다.
+@ The skeleton is short. The program gets $n$ from the command line, makes the
+problem and solves it, and prints each solution in the order of the places.
 @c
 package main
 
@@ -62,13 +72,13 @@ import (
 )
 
 func main() {
-	@<명령줄을 읽는다@>
-	@<덮개 문제를 만든다@>
-	@<답을 자리 차례로 늘어놓는다@>
+	@<Read the command line@>
+	@<Make the exact cover problem@>
+	@<Print each solution in the order of the places@>
 }
 
-@ 받는 것은 차수 하나뿐이다.
-@<명령줄을 읽는다@>=
+@ The only argument is the order~$n$.
+@<Read the command line@>=
 args := os.Args
 if len(args) != 2 {
 	fmt.Printf("usage: %s n\n", args[0])
@@ -76,19 +86,21 @@ if len(args) != 2 {
 }
 n, _ := strconv.Atoi(args[1])
 
-@ 문제는 파이프에 곧바로 적어 내린다. 다 적어 두었다가 넘기는 것이 아니라 푸는
-쪽이 읽는 만큼만 적히므로, 옵션이 아무리 많아도 메모리에 쌓이지 않는다.
-@<덮개 문제를 만든다@>=
+@ We write the problem directly into a pipe, instead of building the whole text
+first. The options are written only as fast as the solver reads them, so the
+text never piles up in memory, no matter how many options there are.
+@<Make the exact cover problem@>=
 r, w := io.Pipe()
 go func() {
 	defer func() { _ = w.Close() }()
-	@<항목 줄을 적는다@>
-	@<옵션을 적는다@>
+	@<Write the item line@>
+	@<Write the options@>
 }()
 
-@ 항목 줄에는 수 $n$개와 자리 $2n$개를 늘어놓는다. 자리에는 `\.s'를 앞에 붙여
-수와 이름이 겹치지 않게 한다. 모두 주 항목이므로 `\.{\char"7C}'는 없다.
-@<항목 줄을 적는다@>=
+@ The item line lists the $n$ numbers and the $2n$ places. The name of a place
+begins with `\.s', so that it cannot be confused with a number. All of the items
+are primary, and that is why there is no `\.{\char"7C}'.
+@<Write the item line@>=
 for i := 1; i <= n; i++ {
 	fmt.Fprintf(w, "%d ", i)
 }
@@ -97,11 +109,12 @@ for i := 1; i <= 2*n; i++ {
 }
 fmt.Fprintln(w)
 
-@ 옵션은 수 $i$와 첫 자리 $j$를 다 훑으면 나온다. 둘째 자리 $j+i+1$이 판을
-넘지 않아야 하니 $j<2n-i$다. 앞에서 고른 홀수 $v$에는 $j\le n/2$라는 굴레를
-씌우는데, |n-(1-n&0x1)|이 곧 그 $v$다---$n$이 홀수면 |n&0x1|이 1이라 $n$이고,
-짝수면 $n-1$이다.
-@<옵션을 적는다@>=
+@ We get the options by running through every number $i$ and every first
+place~$j$. The second place $j+i+1$ must not go beyond the last place, hence
+$j<2n-i$. The odd number~$v$ that we chose above has the further restriction
+$j\le n/2$, and the expression |n-(1-n&0x1)| is precisely that~$v$: When $n$ is
+odd, |n&0x1| is~1 and the value is~$n$; when $n$ is even, the value is $n-1$.
+@<Write the options@>=
 for i := 1; i <= n; i++ {
 	for j := 1; j < 2*n-i; j++ {
 		if i != n-(1-n&0x1) || j <= n/2 {
@@ -110,10 +123,11 @@ for i := 1; i <= n; i++ {
 	}
 }
 
-@ 덮개 하나가 곧 늘어놓기 하나다. 옵션 \.{k s\it j\ \tt s\it j'}에서 첫 이름은
-수이고 나머지 둘은 자리이므로, 자리마다 그 수를 적어 넣으면 답이 그대로 그려진다.
-옵션이 오는 차례는 상관없다---어차피 자리를 지정해 채우기 때문이다.
-@<답을 자리 차례로 늘어놓는다@>=
+@ Each cover is one arrangement. The first name in an option is the number, and
+the other two are its places. So we just write the number into both places, and
+the arrangement appears. It does not matter in what order the options come,
+because every one of them says where it belongs.
+@<Print each solution in the order of the places@>=
 res := cells.NewXCC().Dance(r)
 s := make([]int, 2*n)
 for sol := range res.Solutions {
@@ -127,4 +141,4 @@ for sol := range res.Solutions {
 	fmt.Println(s)
 }
 
-@* 색인.
+@* Index.
