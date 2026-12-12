@@ -117,7 +117,7 @@ Their documents and messages are in Korean.
 | [Cheapest Latin square transversal](examples/transversal/transversal.gw) (`Minimize`) | `go run ./examples/transversal -plain 11` |
 | [Partridge puzzle with a hollow center](examples/hollow/hollow.gw) (`Minimize`) | `go run ./examples/hollow -z 16` |
 | [Exact cover preprocessor](examples/dlx-pre/dlx-pre.gw) | `go run ./examples/dlx-pre < examples/pentominoes/6x10.dlx` |
-| [Symmetric word cubes](examples/word-cube-dlx/word-cube-dlx.gw) | `cd examples/word-cube-dlx && go run . sgb-words.txt > wordcube.dlx` |
+| [Symmetric word cubes](examples/word-cube-dlx/word-cube-dlx.gw) | `cd examples/word-cube-dlx && go run . sgb-words.txt:3000` |
 
 Careful readings of exercises in TAOCP 7.2.2.1, checked by program, are in
 [`taocp-7.2.2.1-exercises`](taocp-7.2.2.1-exercises).
