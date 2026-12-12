@@ -100,7 +100,6 @@ res := cells.NewXCC().Minimize(strings.NewReader(input),
 
 The examples' `.go` files are not in the repository;
 [GWEB](https://github.com/sjnam/gweb) makes them. Run `make -C examples` first.
-Their documents and messages are in Korean.
 
 | Example | Run |
 | --- | --- |

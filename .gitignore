@@ -3,7 +3,8 @@
 /cmd/ssxcc/ssxcc
 /cmd/ssmcc/ssmcc
 *.shape
-# GWEB 문학적 프로그램: .gw 파일만이 원본이다. tangle/weave 결과는 모두 생성물.
+# GWEB literate programs: only the .gw files are sources. Everything that
+# gtangle and gweave make from them is generated.
 /dcells.tex
 /dcells.idx
 /dcells.scn
@@ -39,8 +40,8 @@
 /xccdc.log
 /xccdc.toc
 
-# examples/ 아래의 프로그램은 모두 문학적 프로그램이다: <이름>/<이름>.gw만
-# 원본이고 .go와 조판 결과는 gtangle/gweave가 만들어 낸다.
+# The programs in examples/ are all literate programs: only <name>/<name>.gw is
+# a source; gtangle and gweave make the .go file and the typeset document.
 /examples/domino/domino.go
 /examples/domino/domino.tex
 /examples/domino/domino.pdf
@@ -119,7 +120,7 @@
 /examples/zebra/zebra.log
 /examples/zebra/zebra.toc
 
-# examples/dlx-pre와 examples/word-cube-dlx는 gweb-examples에서 옮겨 왔다.
+# examples/dlx-pre and examples/word-cube-dlx came from gweb-examples.
 /examples/dlx-pre/dlx-pre.go
 /examples/dlx-pre/dlx-pre.tex
 /examples/dlx-pre/dlx-pre.pdf
@@ -135,8 +136,6 @@
 /examples/word-cube-dlx/word-cube-dlx.log
 /examples/word-cube-dlx/word-cube-dlx.toc
 
-# examples/words도 문학적 프로그램이다: words.gw만 원본이고,
-# 나머지는 gtangle/gweave가 만들어 낸다.
 /examples/words/words.go
 /examples/words/words.tex
 /examples/words/words.idx
@@ -156,13 +155,10 @@
 /dlx-pre
 /word-cube-dlx
 
-# examples/transversal도 문학적 프로그램이다: transversal.gw만 원본이다.
-
-# examples/hollow도 문학적 프로그램이다: hollow.gw만 원본이다.
-
-# 연습문제 검증 프로그램도 문학적 프로그램이다: verify.gw만 원본이다.
-# 다만 verify.pdf는 예외로 저장소에 넣는다 --- 이 검증은 저자에게 보낼 것이고,
-# 읽는 이에게 GWEB를 깔라고 할 수는 없다. verify 디렉터리에는 .gw와 .pdf뿐이다.
+# The programs that check the exercises are literate programs too: only
+# verify.gw is a source. But verify.pdf is an exception and goes into the
+# repository, because these checks are for the author to read, and we cannot ask
+# a reader to install GWEB. A verify directory contains only the .gw and .pdf.
 /taocp-7.2.2.1-exercises/*/verify/verify.go
 /taocp-7.2.2.1-exercises/*/verify/*.tex
 /taocp-7.2.2.1-exercises/*/verify/*.idx

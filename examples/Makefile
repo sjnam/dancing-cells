@@ -1,7 +1,7 @@
 # Every program here is a literate program: <name>/<name>.gw is the source and
-# the .go beside it is generated.  They are written in Korean and typeset with
-# luatex, since kotexgweb needs it.  To add one, put its directory name in
-# EXAMPLES below.
+# the .go beside it is generated.  They are all typeset with luatex, since some
+# of them draw a figure with luamplib or borrow box-drawing characters from a
+# CJK font.  To add one, put its directory name in EXAMPLES below.
 #
 # This Makefile stands alone.  The library these programs import is built by
 # the Makefile in the directory above, but `go build` will tangle nothing and
