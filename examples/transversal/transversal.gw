@@ -1,7 +1,6 @@
 \input amssym
-\input kotexgweb
 
-\def\title{헝가리 무곡 제5번}
+\def\title{Hungarian Dance No.~5}
 
 @s Option int
 @s Frame int
@@ -10,97 +9,127 @@
 @s Rand int
 @s Time int
 
-@* 헝가리 무곡 기법.
-브람스의 헝가리 무곡 5번을 듣다가 이 프로그램이 시작되었다. 그 유명한
-$\rm F\sharp$단조의 몰아치는 가락을 듣다가 문득 이런 생각이 들었다. {\it 춤추는
-칸\/}(dancing cells)과 {\it 헝가리안 알고리즘\/}을 한자리에 세우면 어떻게
-될까. 그 둘의 이름에 춤과 헝가리를 가지고 있는데, 정작 서로 만난 적은 없는 것
-같았다.
+@* Introduction.
+This program began while I was listening to Brahms's Hungarian Dance No.~5. As
+that famous melody in $\rm F\sharp$ minor rushed along, a thought came to me:
+What would happen if we put {\it dancing cells\/} and the {\it Hungarian
+algorithm\/} on the same stage? One of them has a dance in its name and the
+other has Hungary, but it seemed that the two had never met.
 
-브람스는 이 스물한 개의 무곡을 지었다고 하지 않았다. 초판 표지에 적힌 말은
-{\it komponiert\/}(작곡)가 아니라 {\it gesetzt\/}(편곡)였다. 그가 헝가리
-악사들에게서 주워 들은 가락을 제 틀에 앉힌 것이라는 뜻이다. 5번은 한술
-더 뜬다. 브람스가 이름 없는 민요인 줄 알고 가져다 쓴 그 가락은 실은
-K\'eler B\'ela라는 헝가리 작곡가의 차르다시 ``B\'artfai eml\'ek''(바르트파의
-추억)이었다. 남의 가락을 제 틀에 앉히고 출처를 제목에 적어 둔 셈이다.
+Brahms did not claim to have composed these twenty-one dances. The title page of
+the first edition does not say {\it komponiert\/} (composed), but {\it
+gesetzt\/} (arranged). In other words, he took melodies that he had picked up
+from Hungarian musicians and set them in a frame of his own. No.~5 goes one step
+further. Brahms thought that its melody was an anonymous folk song, but it was
+in fact a cs\'ard\'as by the Hungarian composer K\'eler B\'ela, called
+``B\'artfai eml\'ek'' (Memory of B\'artfa). So he put somebody else's melody
+into his own frame, and wrote the source into the title.
 
-헝가리안 알고리즘도 꼭 같은 내력을 갖는다. 1955년에 Harold Kuhn이 배정
-문제를 푸는 자기 방법에 굳이 ``헝가리안''이라는 이름을 붙인 것은, 그 뿌리가
-K\H{o}nig와 Egerv\'ary라는 두 헝가리 수학자에게 있음을 제목에다 적어 두기
-위해서였다. 브람스가 한 일을 Kuhn이 한 번 더 한 것이다.
+The Hungarian algorithm has just the same kind of history. When Harold Kuhn
+published his method for the assignment problem in 1955, he made a point of
+calling it ``Hungarian,'' because he wanted the title to say that its roots were
+in the work of two Hungarian mathematicians, K\H{o}nig and Egerv\'ary. Kuhn did
+once more what Brahms had done.
+@^Kuhn, Harold William@>
 @^Egerv\'ary, Eugen (= Jen\H{o})@>
 @:Konig}{K\H{o}nig, D\'enes@>
 
-게다가 차르다시는 두 가락으로 이루어진다. 느릿한 {\it lass\'u\/}와 휘몰아
-치는 {\it friss\/}가 번갈아 나오고, 무곡 5번도 늦췄다 몰아치기를 되풀이한다.
-그런데 우리가 세우려는 탐색이 정확히 그 모양이다.
+Besides, a cs\'ard\'as is made of two kinds of music. The slow {\it lass\'u\/}
+and the whirling {\it friss\/} take turns, and Dance No.~5 too keeps holding
+back and then rushing on. This is exactly the shape of the search that we are
+going to build.
 
-헝가리안은 느리고 신중한 가락이다. 탐색 노드마다 $O(m^3)$을 들여 남은 문제의
-값을 {\it 정확히\/} 잰다. 춤추는 칸은 빠른 가락이다. 아이템 하나를 덮는 데
-배열 맞바꿈 몇 번이면 되고, 되짚어 나올 때는 크기만 되돌리면 된다. 노드마다
-이 둘을 번갈아 밟는다. 느리게 재고, 빠르게 내려가고, 다시 느리게 재고.
+The Hungarian algorithm is the slow and careful melody. At every node of the
+search it spends $O(m^3)$ steps to measure the cost of the remaining problem
+{\it exactly}. Dancing cells are the fast melody. It takes only a few swaps in
+an array to cover an item, and to back up we need only restore the sizes. At
+every node we dance both of them in turn. Measure slowly, go down quickly, and
+measure slowly again.
 
-이 프로그램이 하는 일에 이름을 붙이자면 {\it 헝가리 무곡 기법\/}
-(Hungarian Dance technique)이 되겠다. 알고리즘이라 부르지 않는 것은 여기에
-새로 지어낸 절차가 없기 때문이다. 이미 있는 두 알고리즘을 어느 자리에서
-맞물리느냐, 그 짜임새에 붙인 이름이다. 가지는 춤추는 칸이 치고, 한정은
-헝가리안이 짓는다.
+If I have to give this a name, let it be the {\it Hungarian Dance technique}. I
+do not call it an algorithm, because there is no newly invented procedure here.
+It is only a name for an arrangement, for the place where two known algorithms
+interlock. Dancing cells do the branching, and the Hungarian algorithm does the
+bounding.
 
-그러면 무엇을 풀 것인가. $n$차 {\it 라틴 방진\/}({\it Latin square\/})은 $n\times n$
-칸에 $n$가지 기호를 채우되 어느 행에도 어느 열에도 같은 기호가 두 번 나오지
-않게 한 것이다. 스도쿠가 놓여 있는 바로 그 격자다. 이 방진의 {\it 횡단\/}
-(transversal)이란 행마다 하나씩, 열마다 하나씩 골라 잡은 $n$개의 칸인데,
-거기 적힌 기호까지 모두 달라야 한다. 행 $n$개, 열 $n$개, 기호 $n$개를 저마다
-꼭 한 번씩 쓰는 셈이다.
+So what shall we solve? A {\it Latin square\/} of order~$n$ is an $n\times n$
+array filled with $n$ symbols, in which no symbol appears twice in any row or in
+any column. It is the kind of grid that lies beneath every sudoku. A {\it
+transversal\/} of such a square is a set of $n$ cells, one in each row and one
+in each column, whose symbols are all different too. In other words, it uses
+each of the $n$ rows, $n$ columns, and $n$ symbols exactly once.
 
-횡단은 오래된 물음이다. 오일러의 서른여섯 장교 문제가 실은 두 라틴 방진이
-서로 맞물리느냐를 묻는 것이었고, 방진이 횡단으로 통째로 쪼개지는 것과 짝이
-되는 방진이 있는 것은 같은 말이다. 짝수 차수에서 횡단이 하나도 없는 방진이
-있다는 것은 오래전에 알려졌고 ($\Bbb Z_n$의 덧셈표가 그렇다), Ryser는 홀수 차수의
-방진은 반드시 횡단을 갖는다고 추측했으며, Brualdi와 Stein은 어떤 방진이든
-$n-1$칸짜리 부분 횡단은 있다고 추측했다. 둘 다 아직 열려 있다.
+Transversals have been studied for a long time. Euler's problem of the
+thirty-six officers asks for two Latin squares that are orthogonal to each
+other, and a square has an orthogonal mate if and only if it can be split up
+completely into transversals. It has long been known that some squares of even
+order have no transversal at all; the addition table of $\Bbb Z_n$ is an
+example. Ryser conjectured that every square of odd order has a transversal, and
+Brualdi and Stein conjectured that every square has a partial transversal of
+$n-1$ cells. Montgomery proved in 2023 that $n-1$ cells are always possible when
+$n$ is sufficiently large. But Ryser's conjecture is still open, as far as I
+know.
+@^Euler, Leonhard@>
+@^Montgomery, Richard@>
 
-우리가 던지는 물음은 그 위에 한 겹을 더 얹는다. 칸마다 값이 매겨져 있다고
-하자. 그러면 이렇게 묻게 된다.
-$$\hbox{\it 값의 합이 가장 작은 횡단은 무엇인가?}$$
-``횡단이 있는가''는 정확 덮개다. 아이템은 $3n$개---행 $n$개, 열 $n$개, 기호
-$n$개---이고 옵션은 칸마다 하나씩 $n^2$개다. $(i,j)$ 칸의 옵션은 행~$i$와
-열~$j$와 거기 적힌 기호를 덮는다. 그러면 방진의 횡단과 이 문제의 정확 덮개는
-하나하나 맞물린다. 여기까지는 |cells.Dance|가 답한다.
+Our own question adds one more layer to this. Suppose that every cell has a
+cost. Then we can ask:
+$$\hbox{\it Which transversal has the smallest total cost?}$$
+The question ``Is there a transversal?'' is an exact cover problem. There are
+$3n$ items, namely $n$ rows, $n$ columns, and $n$ symbols; and there are $n^2$
+options, one for each cell. The option for cell $(i,j)$ covers row~$i$,
+column~$j$, and the symbol that is written there. Then the transversals of the
+square correspond exactly to the exact covers. The method |cells.Dance| can
+answer this much.
 
-``가장 싼 것은 무엇인가''에는 |cells.Minimize|가 답한다. 옵션마다 값을 매겨 두면
-엔진은 분기한정으로 탐색하며, 이제껏 찾은 것보다 싼 횡단이 나올 때마다 하나씩
-흘려보낸다. 마지막에 받아 든 것이 가장 싼 것이다. 여기까지도 값을 매기기만
-하면 되니 쉽다. 알맹이는 그다음, {\it 하한\/}이다.
+And |cells.Minimize| answers the question about the cheapest one. We give a cost
+to each option, and the solver searches by branch and bound. Every time it finds
+a transversal that is cheaper than all the earlier ones, it passes it on to us.
+The last one that we receive is the cheapest. This is still easy, because we
+need only set the costs. The interesting part comes next, and it is the {\it
+lower bound}.
 
-@ 왜 하필 이 문제가 두 알고리즘을 맞붙이기에 알맞은가. 횡단 찾기는 {\it 3차원
-짝짓기\/}(3-dimensional matching)다. 행과 열과 기호, 세 무리를 한꺼번에
-맞물리는 문제이고, Karp의 스물한 문제에 들어 있는 NP-완전 문제다. 그런데 세
-축 가운데 {\it 하나만 지우면\/} 그 자리에 남는 것은 2차원 짝짓기, 곧 배정
-문제다. 기호가 모두 달라야 한다는 조건을 잊어버리면 ``행마다 하나씩, 열마다
-하나씩''만 남고, 이것은 다항 시간에 풀린다. 헝가리안이 $O(n^3)$에 {\it
-정확히\/} 푼다.
+@ Why is this problem so good for bringing the two algorithms together? Finding
+a transversal is a special case of {\it 3-dimensional matching}. We have to
+match up three groups, the rows, the columns, and the symbols, all at the same
+time; and in general, this is one of the twenty-one NP-complete problems in
+Karp's list. But {\it if we drop just one\/} of the three dimensions, what is
+left is 2-dimensional matching, that is, the assignment problem. If we forget
+that the symbols must be different, there remains only ``one in each row and one
+in each column,'' and that can be solved in polynomial time. The Hungarian
+algorithm solves it {\it exactly\/} in $O(n^3)$ steps.
+@^Karp, Richard Manning@>
 
-이 두 문장 사이의 낙차가 요점이다. 완화된 문제가 어림이 아니라
-{\it 부분문제의 정확한 최적값\/}이므로 하한이 세다. 제약을 버렸으니 답은 원래
-문제보다 싸질 수만 있고, 그러니 틀림없는 하한이다. 게다가 완화된 문제의 모양이 원래
-문제와 그대로 겹쳐서, |cells.Frame|이 내주는 살아 있는 (아이템, 옵션) 쌍을 행렬에
-옮겨 담기만 하면 된다. 딴 자료 구조를 지을 일이 없다.
+The drop from the first of these problems to the second is the whole point. The
+relaxed problem does not give us an estimate, but {\it the exact optimum of a
+subproblem}, so the lower bound is strong. And it is certainly a lower bound,
+because we threw away a constraint, so the answer can only be cheaper than that
+of the original problem. Moreover the relaxed problem has the same shape as the
+original. All we have to do is to copy the surviving pairs (item, option) that
+|cells.Frame| gives us into a matrix. We need no other data structure.
 
-요컨대 {\it NP-난해한데 한 차원만 지우면 다항식이 되는\/} 문제다. 헝가리 무곡에
-맞추어 춤을 추기에 이보다 알맞은 판은 없다.
+In short, this is a kind of problem that is {\it hard in general, but becomes
+polynomial when we drop just one dimension}. There is no better floor for a
+Hungarian dance.
 
-찾아본 바로는 이 둘을 이렇게 붙여 쓴 사례가 눈에 띄지 않는다. 헝가리안을
-분기한정의 하한으로 쓰는 것 자체는 오래된 수법이지만 문헌에 나오는 것은 대개
-2차 배정 문제 쪽이고, {\tt DLX} 계열에 값과 한정을 붙인 시도는 있어도 하한이
-헝가리안이지는 않다. 없다고 단언할 만큼 뒤져 본 것은 아니니, 못 찾았다고만
-적어 둔다.
+As far as I could find, nobody has put these two together in this way. It is an
+old trick to use the Hungarian algorithm as a lower bound for branch and bound,
+but in the literature it is mostly used for the quadratic assignment problem.
+And there have been attempts to add costs and bounds to {\tt DLX} and its
+relatives, but their lower bound is not the Hungarian algorithm. I have not
+searched thoroughly enough to say that there is no such thing; I can say only
+that I did not find it.
 
-방진은 $\Bbb Z_n$의 덧셈표, 곧 $L_{ij}=(i+j)\bmod n$을 쓴다. 홀짝이 갈리는 재미가
-있어서다. Hall과 Paige가 1955년에 보인 대로 $\Bbb Z_n$은 $n$이 홀수일 때만 횡단을
-가지며, 그 개수는 OEIS의 \pdfURL{\.{A006717}}{https://oeis.org/A006717}에 실려 있다:
-$n=5,7,9,11$에 각각 15, 133, 2025, 37851가지. 이 프로그램이 그대로 세어 준다.
-뼈대는 지금까지의 이야기를 그대로 따라간다.
+Our square is the addition table of $\Bbb Z_n$, that is, $L_{ij}=(i+j)\bmod n$.
+I chose it because it is amusing to see how the parity of $n$ matters. As Hall
+and Paige showed in 1955 for a much larger class of groups, $\Bbb Z_n$ has a
+transversal only when $n$ is odd. The number of transversals is in the OEIS as
+\pdfURL{\.{A006717}}{https://oeis.org/A006717}: When $n=5$, 7, 9, 11, there are
+15, 133, 2025, 37851 of them, respectively. If we give the input of this program
+to |cells.Dance|, it counts exactly the same numbers. The skeleton follows the
+story that I have told so far.
+@^Hall, Marshall, Jr.@>
+@^Paige, Lowell J.@>
 @c
 package main
 
@@ -117,73 +146,80 @@ import (
 	cells "github.com/sjnam/dancing-cells"
 )
 
-@<자료 구조@>
-@<함수들@>
+@<Data structures@>
+@<Functions@>
 
 func main() {
-	@<명령줄을 읽는다@>
-	@<방진을 짓고 값을 매긴다@>
-	@<덮개 문제를 만들어 푼다@>
-	@<답과 품을 보여 준다@>
+	@<Read the command line@>
+	@<Make the square and its costs@>
+	@<Make the exact cover problem and solve it@>
+	@<Show the answer and the work it took@>
 }
 
-@ 명령줄이 받는 것은 방진의 차수 하나뿐이다. 값은 난수로 뽑으므로 씨앗을
-바꿔 가며 다른 문제를 만들 수 있고, `\.{-plain}'을 주면 하한을 뗀 채 한 번 더 풀어
-노드 수를 견주어 준다. 느린 가락 없이 빠른 가락만으로 추면 어떻게 되는지를
-보자는 것이다. 다만 느린 가락이 빠졌다고 해서 |cells.Dance|처럼 그냥 다 훑는
-것은 아니다. 그만두는 것은 헝가리안으로 남은 값을 재는 일뿐이다. 값이 쌓여
-이제껏 찾은 최선을 넘어서면 가지를 접는 일은 그대로 하고, 엔진이 입력을 읽자마자
-걷어 두는 {\it 세금\/}도 그대로 하한 노릇을 한다. 엔진은 그 세금으로 마디마다
-예산을 넘는 옵션을 쓸어 내기까지 한다. 둘이 무엇인지는 뒤에 표를 보며 적는다.
-노드마다 품이 많이 들지 않는, 빠른 가락다운 하한이다.
-@<명령줄을 읽는다@>=
-seed := flag.Int64("seed", 1, "칸의 값을 뽑을 난수 씨앗")
-plain := flag.Bool("plain", false, "하한 없이도 풀어 노드 수를 견준다")
+@ The command line needs only the order of the square. The costs are random
+numbers, so we can make other problems by changing the seed. With `\.{-plain}',
+the program solves the problem once more without our bound and compares the
+number of nodes. We want to see what happens if we dance to the fast melody
+alone, without the slow one. But that does not mean that we run through
+everything as |cells.Dance| does. We only stop measuring the remaining cost with
+the Hungarian algorithm. The solver still cuts off a branch when its cost goes
+over the best cost found so far; and the {\it tax\/} that it levies when it
+reads the input still serves as a lower bound. With that tax, it even sweeps
+away the options that are over budget at each node. I will say what these two
+things are when we look at the table below. They are a lower bound in the spirit
+of the fast melody, with little work at each node.
+@<Read the command line@>=
+seed := flag.Int64("seed", 1, "random seed for the costs of the cells")
+plain := flag.Bool("plain", false, "solve it without our bound too, and compare")
 flag.Parse()
 if flag.NArg() != 1 {
-	log.Fatalf("사용법: %s [-seed 씨앗] [-plain] 차수\n", os.Args[0])
+	log.Fatalf("usage: %s [-seed seed] [-plain] order\n", os.Args[0])
 }
 n, err := strconv.Atoi(flag.Arg(0))
 if err != nil || n < 1 {
-	log.Fatalf("차수는 1 이상의 정수라야 한다\n")
+	log.Fatalf("the order must be a positive integer\n")
 }
 
-@* 방진과 값.
-구조체 |board| 하나가 이 계산에 필요한 모든 것을 지고 다닌다. 앞쪽 절반은 문제
-자체이고, 뒤쪽 절반은 하한이 매 노드마다 되풀이해 쓰는 살림살이다. 그
-살림살이를 미리 잡아 두는 까닭은 하나다. |cells.Bound|는 탐색 노드마다 불리므로, 거기서 새로
-자리를 잡는 일이 있어서는 안 된다.
-@<자료 구조@>=
+@* The square and the costs.
+One structure, called |board|, carries everything that this computation needs.
+The first half is the problem itself, and the second half is what the bound uses
+again and again at every node. There is one reason for setting it all up in
+advance: The function in |cells.Bound| is called at every node of the search, so
+it must not allocate new memory.
+@<Data structures@>=
 type board struct {
 	n    int
-	sym  [][]int // 방진: |sym[i][j]|는 그 칸에 적힌 기호
-	cost [][]int // 칸마다 매긴 값
+	sym  [][]int // the square: |sym[i][j]| is the symbol in that cell
+	cost [][]int // the cost of each cell
 
-	optCol  []int  // 옵션 번호 $\to$ 그 칸의 열
-	optCost []int  // 옵션 번호 $\to$ 그 칸의 값
-	kind    []int8 // 아이템 번호 $\to$ 0 아직 모름, 1 행, 2 열, 3 기호
-	itemCol []int  // 열 아이템의 번호 $\to$ 몇 번째 열인가
+	optCol  []int  // by option number: column of the cell
+	optCost []int  // by option number: cost of the cell
+	kind    []int8 // by item number: 0 unknown, 1 row, 2 column, 3 symbol
+	itemCol []int  // by item number: which column it is
 
-	rowAt   []int   // 행 아이템의 번호 $\to$ 행렬에서의 자리
-	colSlot []int   // 열 번호 $\to$ 행렬에서의 자리, 없으면 $-1$
-	rows    []int   // 아직 살아 있는 행 아이템들
-	ncols   int     // 아직 살아 있는 열의 수
-	a       [][]int // 헝가리안에 넘길 비용 행렬
-	hu      hwork   // 헝가리안이 쓰는 딸림 배열들
+	rowAt   []int   // by item number: position of the row in the matrix
+	colSlot []int   // by column: position in the matrix, or $-1$ if none
+	rows    []int   // row items still alive
+	ncols   int     // number of columns still alive
+	a       [][]int // cost matrix for the Hungarian algorithm
+	hu      hwork   // arrays for the Hungarian algorithm
 }
 
-@ 두 상수. |noCell|은 ``그런 칸은 없다''를 뜻하는 값이라 어떤 실제 값보다도
-크고, |big|은 헝가리안 안에서 무한대 노릇을 하므로 그보다도 훨씬 크다.
-@<자료 구조@>=
+@ There are two constants. The value |noCell| means that there is no such cell,
+so it is larger than any real cost; and |big| plays the role of infinity inside
+the Hungarian algorithm, so it is much larger still.
+@<Data structures@>=
 const (
-	noCell = 1 << 20 // 비용 행렬에서 ``이 행과 열은 이어져 있지 않다''
-	big    = 1 << 30 // 헝가리안 안에서의 무한대
+	noCell = 1 << 20 // in the cost matrix: there is no such cell
+	big    = 1 << 30 // infinity inside the Hungarian algorithm
 )
 
-@ $\Bbb Z_n$의 덧셈표는 한 줄로 지어진다. 값은 0 이상 1000 미만의 난수로 뽑는다.
-음수가 아니어야 하는 것은 하한의 요건이기도 하다---음수 값이 섞이면 ``칸을
-더 고르면 되레 싸질 수도 있다''가 되어, 배정 완화가 하한 노릇을 못 한다.
-@<방진을 짓고 값을 매긴다@>=
+@ The addition table of $\Bbb Z_n$ takes only one line. The costs are random
+numbers from 0 to 999. They are not negative, but the assignment bound does not
+depend on that. Since every transversal and every assignment has exactly one
+cell in each row, the relaxed problem can never cost more than the original one,
+whatever the signs are.
+@<Make the square and its costs@>=
 b := &board{n: n}
 rng := rand.New(rand.NewSource(*seed))
 b.sym = make([][]int, n)
@@ -196,11 +232,11 @@ for i := 0; i < n; i++ {
 		b.cost[i][j] = rng.Intn(1000)
 	}
 }
-@<하한이 쓸 자리를 미리 잡는다@>
+@<Reserve the space that the bound needs@>
 
-@ 아이템은 $3n$개, 옵션은 $n^2$개다. 둘 다 번호가 1부터 매겨지므로 배열은
-하나씩 길게 잡는다.
-@<하한이 쓸 자리를 미리 잡는다@>=
+@ There are $3n$ items and $n^2$ options. Both are numbered from~1, so we make
+the arrays one element longer.
+@<Reserve the space that the bound needs@>=
 b.optCol = make([]int, n*n+1)
 b.optCost = make([]int, n*n+1)
 b.kind = make([]int8, 3*n+1)
@@ -218,12 +254,13 @@ b.hu.way = make([]int, n+1)
 b.hu.minv = make([]int, n+1)
 b.hu.used = make([]bool, n+1)
 
-@* 정확 덮개로 옮기기.
-입력은 {\tt DLX} 글자 그대로다. 첫 줄에 아이템 이름 $3n$개를 늘어놓는데, 모두
-주 아이템이므로 `\.{\|}'는 나오지 않는다. 그 아래로 칸마다 한 줄, 그 칸이 덮는
-행과 열과 기호를 적는다. 이름을 `\.{r3}, \.{c5}, \.{s2}'처럼 짓는 것은 나중에
-아이템 이름만 보고도 그것이 행인지 열인지 기호인지 알아보기 위해서다.
-@<덮개 문제를 만들어 푼다@>=
+@* Translation into exact cover.
+The input is plain {\tt DLX} text. The first line lists the names of the $3n$
+items. They are all primary, so there is no `\.{\|}'. After that comes one line
+for each cell, with the row, the column, and the symbol that the cell covers. We
+use names like `\.{r3}, \.{c5}, \.{s2}' because later we want to see from the
+name alone whether an item is a row, a column, or a symbol.
+@<Make the exact cover problem and solve it@>=
 var sb strings.Builder
 for i := 0; i < n; i++ {
 	fmt.Fprintf(&sb, "r%d ", i)
@@ -242,9 +279,11 @@ for i := 0; i < n; i++ {
 }
 input := sb.String()
 
-@ 이제 푼다. |cells.Minimize|는 값매김 함수를 받고, |cells.Bound|는 그냥 필드에 꽂아 둔다.
-두 줄이 전부다. 받는 해는 갈수록 싸지므로 마지막 것만 남기면 그것이 답이다.
-@<덮개 문제를 만들어 푼다@>=
+@ Now we solve it. We pass the pricing function to |cells.Minimize|, and simply
+put our bound into the field |cells.Bound|. Those two lines are all it takes.
+The solutions that we receive get cheaper and cheaper, so if we keep only the
+last one, that is the answer.
+@<Make the exact cover problem and solve it@>=
 xc := cells.NewXCC()
 xc.Bound = b.bound
 start := time.Now()
@@ -256,67 +295,72 @@ for sol := range res.Solutions {
 }
 took := time.Since(start)
 
-@ 값매김 함수는 입력을 읽자마자 옵션마다 한 번씩 불린다. 값을 돌려주는 김에
-옵션 번호로 칸을 되찾을 표까지 채워 둔다. 하한은 이 표를 매 노드마다 뒤지게
-되므로, 이때 만들어 두는 것이 요긴하다. 옵션 번호는 |cells.Bound|가 보게 될 바로 그
-번호다.
-@<함수들@>=
+@ The pricing function is called once for each option, as soon as the input has
+been read. While it is returning the cost, it also fills in the tables that lead
+from the number of an option back to its cell. The bound will look into these
+tables at every node, so it pays to make them now. The option numbers are the
+same ones that |cells.Bound| will see.
+@<Functions@>=
 func (b *board) price(o int, opt cells.Option) int {
 	i, j := cellOf(opt)
 	b.optCol[o], b.optCost[o] = j, b.cost[i][j]
 	return b.cost[i][j]
 }
 
-@ 옵션은 `\.{r3\ c5\ s2}'처럼 입력에 적은 차례 그대로 돌아오므로, 앞의 둘만 읽으면
-어느 칸인지 알 수 있다.
-@<함수들@>=
+@ An option comes back in the same order in which we wrote it, like `\.{r3\ c5\
+s2}', so the first two names tell us which cell it is.
+@<Functions@>=
 func cellOf(opt cells.Option) (i, j int) {
 	fmt.Sscanf(opt[0], "r%d", &i)
 	fmt.Sscanf(opt[1], "c%d", &j)
 	return i, j
 }
 
-@* 느린 가락: 헝가리안 알고리즘.
-배정 문제---$n$명을 $n$가지 일에 하나씩 붙이되 삯의 합을 가장 작게 하는
-문제---는 조합 최적화의 고전이다. Kuhn이 1955년에 헝가리안 알고리즘이라
-이름 붙인 그 방법이고, 앞서 적은 대로 그 이름은 K\H onig와 Egerv\'ary에게
-진 빚을 밝히려고 붙인 것이다.
+@* The slow melody: The Hungarian algorithm.
+The assignment problem---give $n$ jobs to $n$ people, one to each, so that the
+total pay is as small as possible---is a classic of combinatorial optimization.
+This is the method that Kuhn called the Hungarian algorithm in 1955; and as I
+said, he chose that name to make clear what he owed to K\H onig and Egerv\'ary.
 
-여기 쓴 것은 {\it 잠재값\/}({\it potential\/})으로 푸는 꼴이다. 행마다 $u_i$, 열마다
-$v_j$를 두고 언제나 $u_i+v_j\le a_{ij}$를 지키면, $\sum u_i+\sum v_j$는 어떤
-배정의 값보다도 작다. 등호가 성립하는 칸만으로 완전한 짝짓기가 이루어지면 그
-짝짓기가 최적이다. 그래서 알고리즘은 행을 하나씩 들여오며 최단 증대 경로를
-찾고, 그때마다 잠재값을 옮겨 등호를 하나씩 늘려 간다. 한 행에 $O(n^2)$,
-모두 $O(n^3)$이다.
+The version here works with {\it potentials}. We keep a number $u_i$ for each
+row and a number $v_j$ for each column, and make sure that $u_i+v_j\le a_{ij}$
+at all times. Then $\sum u_i+\sum v_j$ never exceeds the cost of any assignment.
+If the cells where equality holds contain a perfect matching, that matching is
+optimal. So the algorithm brings in the rows one by one and looks for a shortest
+augmenting path, and each time it shifts the potentials so that another equality
+holds. This takes $O(n^2)$ steps for each row, or $O(n^3)$ in all.
 
-@ 이 알고리즘은 이 프로그램에서 딱 한 번 불리지만 함수로 남긴다. 그 자체로
-설명이 필요한 알고리즘인 데다, 증대 경로를 되짚는 반복문이 깊이 얽혀 있어
-풀어 헤치면 오히려 읽기 어려워지기 때문이다. 딸림 배열들은 |board|가 미리
-잡아 두었다.
-@<자료 구조@>=
+@ This
+algorithm is called from only one place in the program, but I have kept it as a
+function. It is an algorithm that deserves an explanation of its own, and the
+loops that follow the augmenting path are so deeply nested that it would be
+harder to read if we took it apart. The arrays were already set up in |board|.
+@<Data structures@>=
 type hwork struct {
 	u, v, p, way, minv []int
 	used               []bool
 }
 
-@ |a|는 $n\times n$ 비용 행렬이고, 돌려주는 값은 완전 배정의 최소 합이다.
-안에서는 첨자를 1부터 세는 것이 편하므로 |p|와 |u|와 |v|는 한 칸씩 길다.
-|p[j]|는 열~$j$에 짝지어진 행이며, 0이면 아직 비어 있다는 뜻이다.
-@<함수들@>=
+@ The matrix |a| contains the $n\times n$ costs, and the result is the smallest
+total cost of a complete assignment. It is convenient to count the indices
+from~1 in here, so |p|, |u|, and |v| are one element longer. The entry |p[j]| is
+the row that is matched to column~$j$, or 0 if the column is still free.
+@<Functions@>=
 func (h *hwork) solve(a [][]int, n int) int {
 	for j := 0; j <= n; j++ {
 		h.u[j], h.v[j], h.p[j], h.way[j] = 0, 0, 0, 0
 	}
 	for i := 1; i <= n; i++ {
-		@<행 |i|를 증대 경로로 짝지어 넣는다@>
+		@<Match row |i| by an augmenting path@>
 	}
-	@<짝지어진 값을 모두 더한다@>
+	@<Add up the costs of the matching@>
 }
 
-@ 행~$i$를 들여온다. |minv[j]|는 아직 손대지 않은 열~$j$까지 가는 가장 싼
-길의 값이고, |way[j]|는 그 길이 어느 열을 거쳐 왔는지를 적어 둔다. 빈 열에
-닿으면 증대 경로가 완성된 것이다.
-@<행 |i|를 증대 경로로 짝지어 넣는다@>=
+@ We bring in row~$i$. The entry |minv[j]| is the cost of the cheapest way to
+reach a column~$j$ that we have not touched yet, and |way[j]| says which column
+that way came from. When we reach a free column, the augmenting path is
+complete.
+@<Match row |i| by an augmenting path@>=
 h.p[0] = i
 j0 := 0
 for j := 0; j <= n; j++ {
@@ -324,18 +368,19 @@ for j := 0; j <= n; j++ {
 }
 for {
 	h.used[j0] = true
-	@<가장 싼 열 |j1|과 그 여윳값 |delta|를 찾는다@>
-	@<잠재값을 |delta|만큼 옮긴다@>
+	@<Find the cheapest column |j1| and its slack |delta|@>
+	@<Shift the potentials by |delta|@>
 	j0 = j1
 	if h.p[j0] == 0 {
 		break
 	}
 }
-@<경로를 거꾸로 되짚어 짝을 바꾼다@>
+@<Go back along the path and change the partners@>
 
-@ 방금 손댄 열에 짝지어진 행 |i0|에서 아직 손대지 않은 열들을 모두 살펴,
-|minv|를 고쳐 쓰면서 그 가운데 가장 싼 열을 고른다.
-@<가장 싼 열 |j1|과 그 여윳값 |delta|를 찾는다@>=
+@ Let |i0| be the row matched to the column that we have just touched. From
+there we look at all the columns not touched yet, update |minv|, and choose the
+cheapest of those columns.
+@<Find the cheapest column |j1| and its slack |delta|@>=
 i0, delta, j1 := h.p[j0], big, 0
 for j := 1; j <= n; j++ {
 	if h.used[j] {
@@ -349,10 +394,11 @@ for j := 1; j <= n; j++ {
 	}
 }
 
-@ 잠재값을 |delta|만큼 옮기면 방금 고른 열에서 등호가 성립하게 되고, 이미
-손댄 자리들의 등호는 그대로 지켜진다. 손대지 않은 열들의 |minv|는 그만큼
-줄어든다.
-@<잠재값을 |delta|만큼 옮긴다@>=
+@ When we shift the potentials by |delta|, equality will hold for the column
+that we have just chosen, and the equalities in the places that we have already
+touched remain true. The values of |minv| for the untouched columns go down by
+the same amount.
+@<Shift the potentials by |delta|@>=
 for j := 0; j <= n; j++ {
 	if h.used[j] {
 		h.u[h.p[j]] += delta
@@ -362,9 +408,10 @@ for j := 0; j <= n; j++ {
 	}
 }
 
-@ 증대 경로를 |way|를 따라 거꾸로 밟으며 짝을 한 칸씩 밀어 준다. 0번 열은
-출발점이자 표지이므로 거기 닿으면 끝이다.
-@<경로를 거꾸로 되짚어 짝을 바꾼다@>=
+@ We follow |way| back along the augmenting path and move each partner over by
+one. Column~0 is both the starting point and a sentinel, so when we get there,
+we are done.
+@<Go back along the path and change the partners@>=
 for {
 	j1 := h.way[j0]
 	h.p[j0] = h.p[j1]
@@ -374,40 +421,42 @@ for {
 	}
 }
 
-@ @<짝지어진 값을 모두 더한다@>=
+@ @<Add up the costs of the matching@>=
 total := 0
 for j := 1; j <= n; j++ {
 	total += a[h.p[j]-1][j-1]
 }
 return total
 
-@* 두 가락을 잇는 자리.
-이제 이 모두를 |cells.Bound|가 원하는 모양으로 묶는다. 여기가 두 알고리즘이 손을
-맞잡는 지점이다. |cells.Frame|은 탐색 한 노드를 들여다보는 창이고, |f.Live|는 아직
-살아 있는 (주 아이템, 옵션) 쌍을 모두 훑는다. 한 아이템의 옵션들을 몰아서
-내주므로 행 단위로 생각하기 좋다.
+@* Where the two melodies meet.
+Now we tie all this together into the form that |cells.Bound| wants. This is the
+place where the two algorithms join hands. A |cells.Frame| is a window through
+which we can look at one node of the search, and |f.Live| runs through all pairs
+(primary item, option) that are still alive. It delivers all the options of one
+item together, so it is easy to think row by row.
 
-살아 있는 행과 열의 수는 언제나 같다. 옵션 하나를 고를 때마다 행 하나와 열
-하나가 함께 덮이기 때문이다. 그 수가 0이면 이미 답에 다다른 것이니 더 들
-비용도 없다.
-@<함수들@>=
+The number of live rows is always equal to the number of live columns, because
+every option that we choose covers one row and one column together. If that
+number is~0, we have already reached a solution, and there is nothing more to
+pay.
+@<Functions@>=
 func (b *board) bound(f cells.Frame) int {
-	@<살아 있는 행과 열을 추린다@>
+	@<Collect the rows and columns that are still alive@>
 	m := len(b.rows)
 	if m == 0 || b.ncols != m {
 		return 0
 	}
-	@<남은 칸으로 비용 행렬을 채운다@>
+	@<Fill the cost matrix with the remaining cells@>
 	if v := b.hu.solve(b.a, m); v < noCell {
 		return v
 	}
-	return noCell // 이 가지는 아예 끝맺을 수 없다
+	return noCell // this branch cannot be completed
 }
 
-@ 첫 훑기는 자리를 정하는 일이다. 살아 있는 행에는 행렬에서의 행 자리를,
-살아 있는 열에는 열 자리를 매긴다. |Live|가 한 아이템을 잇달아 내주므로 바로
-앞의 것과 같으면 건너뛰면 된다.
-@<살아 있는 행과 열을 추린다@>=
+@ The first scan decides the positions. Each live row gets a row of the matrix,
+and each live column gets a column. Since |Live| delivers the options of one
+item in a row, we can skip an item that is the same as the one just before.
+@<Collect the rows and columns that are still alive@>=
 b.rows, b.ncols = b.rows[:0], 0
 for c := range b.colSlot {
 	b.colSlot[c] = -1
@@ -418,7 +467,7 @@ for item := range f.Live {
 		continue
 	}
 	last = item
-	@<이 아이템이 무엇인지 처음 한 번만 알아 둔다@>
+	@<Find out what kind of item this is, if we do not know yet@>
 	switch b.kind[item] {
 	case 1:
 		b.rowAt[item] = len(b.rows)
@@ -429,10 +478,12 @@ for item := range f.Live {
 	}
 }
 
-@ 아이템 번호는 탐색 내내 바뀌지 않으므로 이름을 뜯어보는 일은 한 번이면
-족하다. 기호 아이템은 3으로 표시해 두고 다시는 쳐다보지 않는다. 완화란 곧
-기호를 잊는 일이니, 이 |case|가 없다는 것이 이 프로그램의 요점이다.
-@<이 아이템이 무엇인지 처음 한 번만 알아 둔다@>=
+@ The number of an item never changes during the search, so we need to take its
+name apart only once. We mark a symbol item with~3 and never look at it again.
+To relax the problem is to forget the symbols, so the whole point of this
+program is that the switch on |b.kind[item]| in the previous section has no case
+for~3.
+@<Find out what kind of item this is, if we do not know yet@>=
 if b.kind[item] == 0 {
 	name := f.Name(item)
 	var k int
@@ -447,11 +498,12 @@ if b.kind[item] == 0 {
 	}
 }
 
-@ 둘째 훑기가 행렬을 채운다. 행 아이템에 남아 있는 옵션 하나하나가 곧 살아
-있는 칸이니, 그 값을 제자리에 적으면 된다. 한 행과 한 열은 딱 한 칸에서
-만나므로 덮어쓸 일은 없다. 남은 자리는 |noCell|로 두어, 그런 짝짓기를 골라야만
-하는 처지라면 답이 |noCell|을 넘도록 만든다.
-@<남은 칸으로 비용 행렬을 채운다@>=
+@ The second scan fills the matrix. Every option that remains for a row item is
+a cell that is still alive, so we put its cost where it belongs. A row and a
+column meet in only one cell, so nothing is ever overwritten. All the other
+places contain |noCell|. Then if an assignment is forced to use one of them, its
+cost will be at least |noCell|.
+@<Fill the cost matrix with the remaining cells@>=
 for i := 0; i < m; i++ {
 	for j := 0; j < m; j++ {
 		b.a[i][j] = noCell
@@ -466,27 +518,28 @@ for item, opt := range f.Live {
 	}
 }
 
-@* 답을 보여 주기.
-$\Bbb Z_n$은 $n$이 짝수면 횡단을 아예 갖지 않으므로, 아무것도 못 받고 끝나는 일도
-드물지 않다.
-@<답과 품을 보여 준다@>=
+@* Showing the answer.
+If $n$ is even, $\Bbb Z_n$ has no transversals at all, so it is not unusual that
+we end up with nothing.
+@<Show the answer and the work it took@>=
 if best == nil {
-	fmt.Printf("%d차 방진에는 횡단이 없다 (노드 %d개, %v)\n",
+	fmt.Printf("the square of order %d has no transversal (%d nodes, %v)\n",
 		n, xc.Nodes(), took.Round(time.Millisecond))
 	return
 }
-pick := make([]int, n) // 행마다 고른 열
+pick := make([]int, n) // the column chosen in each row
 for _, opt := range best {
 	i, j := cellOf(opt)
 	pick[i] = j
 }
-@<고른 칸을 표시한 방진을 찍는다@>
-@<합과 품을 찍는다@>
-@<하한을 뗀 채 한 번 더 풀어 견준다@>
+@<Print the square with the chosen cells marked@>
+@<Print the total cost and the work@>
+@<Solve it again without our bound and compare@>
 
-@ 칸마다 기호와 값을 \.{기호:값}으로 적고, 고른 칸은 대괄호로 묶는다. 방진이
-커지면 화면을 넘치므로 열두 차까지만 그린다.
-@<고른 칸을 표시한 방진을 찍는다@>=
+@ We write each cell as \.{symbol:cost}, and put brackets around the cells that
+were chosen. A large square would not fit on the screen, so we draw it only up
+to order twelve.
+@<Print the square with the chosen cells marked@>=
 if n <= 12 {
 	for i := 0; i < n; i++ {
 		for j := 0; j < n; j++ {
@@ -502,193 +555,244 @@ if n <= 12 {
 	fmt.Println()
 }
 
-@ @<합과 품을 찍는다@>=
+@ @<Print the total cost and the work@>=
 sum := 0
 for i := 0; i < n; i++ {
 	sum += b.cost[i][pick[i]]
 }
-fmt.Printf("가장 싼 횡단의 값 %d, 노드 %d개, %v\n",
+fmt.Printf("cost of the cheapest transversal: %d, %d nodes, %v\n",
 	sum, xc.Nodes(), took.Round(time.Millisecond))
 
-@ 견주어 보고 싶다면 하한을 떼고 한 번 더 푼다. 답은 물론 같고, 노드 수만
-달라진다. |price|를 다시 부르며 표를 새로 채우지만 값이 같으니 탈은 없다.
-@<하한을 뗀 채 한 번 더 풀어 견준다@>=
+@ If a comparison is wanted, we remove our bound and solve the problem once
+more. Of course the answer is the same, and only the number of nodes differs.
+The function |price| is called again and fills its tables again, but with the
+same values, so there is no harm.
+@<Solve it again without our bound and compare@>=
 if *plain {
 	bare := cells.NewXCC()
 	t0 := time.Now()
 	r2 := bare.Minimize(strings.NewReader(input), b.price)
 	for range r2.Solutions {}
-	fmt.Printf("하한 없이는 노드 %d개, %v\n",
+	fmt.Printf("without our bound: %d nodes, %v\n",
 		bare.Nodes(), time.Since(t0).Round(time.Millisecond))
 }
 
-@* 빨라졌는가.
-씨앗 1로 홀수 차수를 재 본 것이다. 왼쪽은 헝가리안 하한을 뗀 |cells.Minimize|,
-곧 엔진의 세금만으로 추는 빠른 가락이고, 오른쪽은 헝가리 무곡 기법이다. 노드는
-탐색 노드의 수이고 배는 노드 수의 비다. 엔진이 세금을 걷고 예산 밖 옵션을
-쓸어 내게 된 뒤(2026년 9월)에 다시 잰 것이다.
+@* How much faster it is.
+Here are the results for odd orders, with seed~1. On the left is
+|cells.Minimize| without the Hungarian bound, that is, the fast melody with only
+the solver's own tax and sweep. On the right is the Hungarian Dance technique.
+Each side shows the number of nodes in the search and the time, and the last
+column is the ratio of the numbers of nodes. I measured these again in December
+2026. By that time the solver had learned to levy a tax and to sweep away the
+options that are over budget, and a bug in the way it gave up a branch had been
+repaired.
 $$\vbox{\halign{\hfil$#$\quad&\hfil#\quad&\hfil#\quad&\hfil#\quad&\hfil#\quad
 &\hfil#\cr
 \noalign{\hrule\smallskip}
-n&\hbox{하한 없이}&&\hbox{하한 쓰고}&&\hbox{배}\cr
+n&\hbox{without}&&\hbox{with bound}&&\hbox{ratio}\cr
 \noalign{\smallskip\hrule\smallskip}
-13&1{,}478&2{\rm ms}&535&3{\rm ms}&3\cr
-15&13{,}654&14{\rm ms}&3{,}926&23{\rm ms}&3\cr
-17&73{,}253&67{\rm ms}&9{,}374&42{\rm ms}&8\cr
-19&183{,}635&231{\rm ms}&37{,}801&216{\rm ms}&5\cr
-21&1{,}412{,}610&1.80{\rm s}&133{,}554&930{\rm ms}&11\cr
-23&7{,}915{,}018&11.3{\rm s}&706{,}998&5.57{\rm s}&11\cr
-25&40{,}935{,}232&68.2{\rm s}&1{,}955{,}438&18.3{\rm s}&21\cr
+13&1{,}370&1{\rm ms}&468&2{\rm ms}&3\cr
+15&12{,}303&10{\rm ms}&3{,}334&13{\rm ms}&4\cr
+17&61{,}314&61{\rm ms}&9{,}915&45{\rm ms}&6\cr
+19&152{,}583&183{\rm ms}&35{,}295&208{\rm ms}&4\cr
+21&1{,}138{,}012&1.56{\rm s}&134{,}364&972{\rm ms}&8\cr
+23&9{,}371{,}930&14.5{\rm s}&774{,}414&6.14{\rm s}&12\cr
+25&39{,}540{,}865&70.6{\rm s}&2{,}060{,}407&19.2{\rm s}&19\cr
 \noalign{\smallskip\hrule}
 }}$$
-배가 차수를 따라 자란다는 것이 요점이다. 하한을 계산하는 값이 싸지는 않다.
-노드 하나에 6에서 9마이크로초가 드니, 1.3에서 1.7마이크로초가 드는 빠른 가락보다
-네다섯 배 비싸다. 그러니 노드가 네다섯 배보다 더 줄어야 본전인데, $n$이 열일곱에서
-열아홉 사이일 때 그 선을 넘나든다. 차수 $n=25$에서는 노드가 스물한 배 줄어 네 배쯤
-빨라진다. 빠른 가락만으로는 $n=25$에 1분이 넘게 들고, 하한을 달면 $n=27$을 1분
-20초, $n=29$를 4분 25초, $n=31$을 5분 18초에 끝낸다. 벽은 스물다섯 언저리에서
-서른 언저리로 밀린다.
+The main point is that the ratio tends to grow with the order. The bound is not
+cheap to compute. From $n=19$ on, a node takes 6 to 9 microseconds with the
+bound, but only 1.2 to 1.8 microseconds with the fast melody alone, so it is
+about five times as expensive. We break even only if there are at least five
+times fewer nodes, and for $n=17$ and $n=19$ we are close to that line, on one
+side or the other. When $n=25$ there are nineteen times fewer nodes, and the
+program is almost four times as fast. The fast melody alone needs more than a
+minute for $n=25$. With the bound, $n=27$ takes 1~minute 23~seconds, $n=29$
+takes 3~minutes 58~seconds, and $n=31$ takes 5~minutes 48~seconds. So the wall
+moves from about twenty-five to about thirty.
 
-@ 이 표는 처음 쓸 때와 사뭇 다르다. 처음에는 왼쪽 열이 하한을 0으로 놓은
-탐색이었고, $n=19$에서 노드 1억 1746만 개에 19.5초가 들었다. 배는 천사백이었고
-실제로 마흔 배 빨랐다. 그 뒤에 엔진이 커누스의 {\tt DLX5}에서 두 가지를 빌려
-왔다. 먼저 {\it 세금\/}이다. 입력을 읽자마자 주 아이템마다, 그 아이템을 덮는 옵션 가운데 가장
-싼 것의 값을 세금으로 걷고, 그 아이템을 덮는 옵션마다 그만큼 값을 깎는다. 어느
-횡단이든 행마다 칸을 꼭 하나 쓰므로 모든 횡단이 똑같이 싸지고, 가장 싼 것은
-여전히 가장 싸다. 그러고 나면 아직 덮이지 않은 아이템들의 세금 합이 앞으로
-치를 값의 하한이 된다. 노드마다 뺄셈 한 번이면 되는 하한인데, 그것만으로 왼쪽
-열이 스무 배 가까이 줄었다.
+@ This table looks quite different from the first one that I made. At first, the
+left column was a search whose lower bound was always~0, and $n=19$ took
+117.46~million nodes and 19.5~seconds. The ratio was fourteen hundred, and the
+program really was forty times as fast with the bound. After that, the solver
+borrowed two things from Knuth's {\tt DLX5}. The first is the {\it tax}. As soon
+as it has read the input, it goes through the primary items and levies on each
+of them a tax equal to the cost of the cheapest option that covers the item, and
+the cost of every option that covers it goes down by that amount. Every
+transversal uses exactly one cell of each row, so all the transversals become
+cheaper by the same amount, and the cheapest is still the cheapest; and the same
+is true of the columns and the symbols. Once this has been done, the sum of the
+taxes on the items not yet covered is a lower bound on the cost still to come.
+This bound takes only one subtraction at each node, but it alone made the left
+column almost twenty times smaller.
 
-다음은 그 세금으로 하는 {\it 쓸기\/}다. 이제껏 쌓인 값과 아직 걷을 세금을
-최선값에서 빼면 그 마디의 예산이 남는다. 옵션 값에서 세금을 뺀 순값이 예산을
-넘는 옵션은 그 마디 아래 어디서도 쓸 수 없으니, 엔진이 마디마다 그런 옵션을
-집합에서 지운다. 그러고 나면 가장 적은 옵션을 가진 아이템을 고르는 규칙이 쓸
-수 있는 옵션만 세게 되고, 칸 하나 남은 행이나 기호는 곧바로 강제 이동이 된다.
-그것으로 왼쪽 열이 다시 수십 배 줄었다. 차수 $n=21$에서 5034만 노드가 141만
-노드로 준 것이다. 쓸기에 드는 품 때문에 노드 하나가 0.17마이크로초에서
-1.3마이크로초 남짓으로 비싸지기는 했다.
+The second is a {\it sweep}, which makes use of the tax. If we subtract from the
+best cost both the cost so far and the tax still due, what remains is the budget
+of the node. The net cost of an option is its cost minus its tax. An option
+whose net cost is not under the budget cannot be used anywhere below this node,
+so at every node the solver deletes such options from the sets. After that, the
+rule that chooses the item with the fewest options counts only the options that
+we can afford, and a row or a symbol with only one cell left becomes a forced
+move at once. That made the left column several dozen times smaller again. For
+$n=21$, the nodes went down from 50.34~million to 1.41~million when I added the
+sweep. The work of sweeping did make each node more expensive: It used to take
+0.17~microseconds, and now it takes more than~1.
 @^Knuth, Donald Ervin@>
 
-그런데 이 문제에서 세금이 하는 일을 들여다보면 웃음이 난다. 아이템을 행, 열,
-기호의 차례로 적었으므로 세금도 그 차례로 걷힌다. 행마다 가장 싼 칸의 값을
-빼고, 그다음 열마다 남은 것 가운데 가장 싼 값을 뺀다. 이것은 헝가리안
-알고리즘이 맨 처음 하는 일, 곧 행 축약과 열 축약 그대로다. 커누스는 헝가리
-무곡의 첫 두 마디를 세금이라는 이름으로 이미 추고 있었던 것이다. 거기에 기호
-축약이 한 번 더 얹히니, 헝가리안이 버린 셋째 축도 조금은 챙긴다.
+But when I looked at what the tax does in this particular problem, I had to
+laugh. We wrote the items in the order rows, columns, symbols, so the taxes are
+levied in that order too. First the cost of the cheapest cell is subtracted from
+each row, and then the smallest remaining cost is subtracted from each column.
+This is exactly what the Hungarian algorithm does at the very beginning, in its
+classical form: the row reduction and the column reduction. So Knuth was already
+dancing the first two bars of the Hungarian dance, under the name of a tax. And
+since a reduction of the symbols comes on top of that, the tax even takes a
+little care of the third dimension, which the Hungarian algorithm has thrown
+away.
 
-헝가리안에게만 있는 몫은 둘이다. 하나는 그다음 마디다. 축약된 행렬에서 값이
-0인 칸만으로 짝을 다 지을 수 없으면 값을 옮겨 가며 하한을 더 짜낸다. 다른
-하나는 이 일을 노드마다 {\it 살아 있는\/} 칸들로 다시 한다는 것이다. 세금은
-입력을 읽을 때 한 번 걷고 끝이다. 쓸기가 마디마다 다시 하는 것은 옵션을
-지우는 일이지 하한을 다시 재는 일이 아니다. 표의 배가 바로 그 두 몫이다. 배는
-여전히 차수를 따라 자라지만, $n=19$에서 천사백이던 것이 세금으로 일흔넷이 되고
-쓸기로 다섯이 되었다. 느린 가락에 맞서는 빠른 가락이 생각보다 훨씬 잘 추었던
-셈이다.
+There are two things that only the Hungarian algorithm can do. One is the bar
+that comes next. If the cells of cost~0 in the reduced matrix are not enough to
+match all the rows and columns, it shifts the costs and squeezes out a better
+lower bound. The other is that it does this again at every node, with the cells
+that are {\it still alive}. The tax is levied only once, when the input is read.
+What the sweep does again at every node is to delete options, not to compute the
+lower bound afresh. The ratios in the table measure these two things. The ratio
+still tends to grow with the order; but for $n=19$ it was fourteen hundred at
+first, then seventy-four with the tax, and with the sweep it is down to four.
+The fast melody, when it had to compete with the slow one, danced much better
+than I expected.
 
-오른쪽 열도 세금과 헝가리안 가운데 큰 쪽을 쓰고, 쓸기의 덕도 똑같이 본다.
-헝가리안은 쓸고 남은 칸들로 배정 문제를 풀게 되니 그만큼 하한이 세진다.
-오른쪽 열이 처음보다 절반 넘게 준 것은 그 덕이다.
+The right column uses the larger of the tax bound and the Hungarian bound, and
+it profits from the sweep as well. The Hungarian algorithm now solves the
+assignment problem for the cells that remain after the sweep, so its bound
+becomes that much stronger. This is why the numbers in the right column are less
+than half of what they were at first.
 
-@ 그러니 정직하게 적자면 이렇다. 작은 판에서는 {\it 느려진다}. 차수 $n$이 열일곱
-아래면 세금과 쓸기만으로도 눈 깜짝할 사이에 끝나는데 노드마다 $O(m^3)$을 얹으니
-손해다.
-느린 가락은 곡이 길어야 값을 한다. 이 프로그램이 하한을 언제나 켜 두는 것은
-글의 뜻을 살리기 위해서지, 언제나 그것이 옳아서가 아니다. 실전이라면 판이
-작을 때는 끄는 것이 맞다.
+@ So, to be honest, the program gets {\it slower\/} on small boards. If $n$ is
+less than seventeen, the tax and the sweep finish the job in the blink of an
+eye, and an extra $O(m^3)$ at every node is a loss. The slow melody is worth its
+price only when the piece is long. This program keeps its bound switched on all
+the time because that is what this document is about, and not because it is
+always right. In real life we should turn it off when the board is small.
 
-@ 짝수 차수에서는 하한이 {\it 하나도\/} 듣지 않는다. 노드 수가 한 자리까지
-똑같다. 까닭을 알고 보면 당연하다. $\Bbb Z_n$은 $n$이 짝수면 횡단이 없으니 해가
-하나도 나오지 않고, 그러면 최선값은 영영 무한대로 남는다. 무한대보다 큰 것은
-없으므로 가지치기 조건---이제껏 쌓인 값에 남은 값의 하한을 더한 것이 최선값
-이상이면 접는다---은 한 번도 참이 되지 않는다. 세금도 쓸기도 마찬가지로 할
-일이 없다. 최선값이 무한대면 예산도 무한대다.
-분기{\it 한정\/}은 이길 상대가 생긴 다음에야 일을 하는 것이다.
+@ When the order is even, the bound does {\it nothing\/} for us. The numbers of
+nodes are the same to the last digit. The reason is clear once we see it. If $n$
+is even, $\Bbb Z_n$ has no transversal, so no solution ever turns up, and the
+best cost stays infinite forever. We cut off a branch when the cost so far, plus
+a lower bound on the cost still to come, is at least the best cost. But nothing
+is larger than infinity, so that never happens. The tax and the sweep have
+nothing to do either, because the budget is infinite when the best cost is
+infinite. Branch and {\it bound\/} starts to work only when there is a rival to
+beat.
 
-이럴 때 그나마 하한이 할 수 있는 일은 완화 문제 자체가 풀리지 않는다고
-일러 주는 것뿐인데---그래서 |noCell|을 돌려주는 길을 두었다---배정 완화는
-너무 헐거워서 $\Bbb Z_n$의 짝수 차수에서는 거의 언제나 풀린다. 값 없는 문제에는
-값 없는 하한이다.
+In such a case, the only useful thing that a lower bound could tell us is that
+the relaxed problem itself has no solution. That is what |noCell| means when
+|bound| returns it. But to the solver it is just another number smaller than
+infinity, so without a rival even |noCell| cuts nothing off. And the assignment
+problem is so loose that for $\Bbb Z_n$ of even order it can nearly always be
+solved anyway. For a problem without a solution, it is a bound without a value.
 
-@* 어디서 더 출까.
-이 수법이 먹히는 판은 한 줄로 적을 수 있다.
-$$\vbox{\hsize=0.86\hsize\noindent\it 주 아이템을 두 무리로 갈랐을 때
-옵션마다 각 무리에서 꼭 하나씩을 덮는다면, 그 두 무리 사이의 배정 문제가 곧
-완화다.}$$
-나머지 아이템은 모두 잊어버려도 좋다. 잊을수록 하한은 약해지지만 언제나
-{\it 옳은\/} 하한이고, 헝가리안은 그 완화를 정확히 푼다. 이 꼴에 들어맞는
-문제가 뜻밖에 많다.
+@* Where else to dance.
+I can say in one sentence where this technique works:
+$$\vbox{\hsize=0.86\hsize\noindent\it If there are two groups of primary items such that every option
+covers exactly one item from each group, then the assignment problem between
+those two groups is a relaxation.}$$
+We may forget all the other items. The more we forget, the weaker the lower
+bound gets, but it is always {\it correct}, and the Hungarian algorithm solves
+that relaxation exactly. A surprising number of problems have this form.
 
-@ 다만 그 목록을 늘어놓기 전에 이 장난감의 천장을 먼저 알아 두는 편이 낫다.
-최소비용 횡단은 정수계획으로 옮기기가 지나치게 쉬운 문제다. 칸마다 0-1 변수를
-하나 두고 행마다 열마다 기호마다 ``합이 1''이라 적으면 그것으로 끝인데, 그렇게
-적어 놓으면 LP 완화가 거의 팽팽하다. 재미 삼아 같은 방진과 같은 값을 범용
-정수계획 솔버에 먹여 보았더니 $n=27$을 1초 남짓에, 그것도 가지를 거의 치지
-않고 끝냈다. 이 프로그램이 1분 20초를 들이는 바로 그 자리다.
+@ But before I list them, we had better know how high the ceiling of this toy
+is. The cheapest transversal is a problem that is much too easy to express as an
+integer program. We need a 0--1 variable for each cell, and then we write ``the
+sum is~1'' for each row, each column, and each symbol, and that is all. And when
+we write it this way, the LP relaxation is almost tight. Just for fun, I gave
+the same square with the same costs to a general integer programming solver. It
+finished $n=27$ in little more than a second, and it hardly did any branching.
+That is the very case for which our program needs 1~minute 23~seconds.
 
-까닭은 완화의 질에 있고, 그것이야말로 이 글에서 챙길 것이다. 우리는 축 하나를
-{\it 통째로\/} 버린다. 기호를 잊고 잰 값은 최적값보다 사십 퍼센트쯤 아래로
-내려앉는다. LP 완화는 세 무리를 다 지키고 정수성만 놓으므로 십 퍼센트도 채
-벌어지지 않는다. 헝가리안이 완화를 {\it 정확히\/} 푼다는 것과 그 완화가
-{\it 좋다\/}는 것은 서로 다른 말이었다. 앞에서 하한이 세다고 적었는데, 처음에는
-하한이 0인 자기 자신에 견주어 세었던 것이다. 세금과 쓸기가 들어오자 그
-견줌마저 천사백 배에서 다섯 배로 줄었다.
+The reason lies in the quality of the relaxation, and that is the real lesson of
+this document. We throw away one dimension {\it completely}. The cost that we
+measure without the symbols falls about forty percent below the optimum. The LP
+relaxation keeps all three groups and gives up only the integrality, and its gap
+is less than ten percent. That the Hungarian algorithm solves the relaxation
+{\it exactly\/} and that the relaxation is {\it good\/} turned out to be two
+different things. I said above that the lower bound is strong, but at first I
+had measured its strength only against a version of the program whose lower
+bound was~0. Once the tax and the sweep came in, even that advantage went down
+from a factor of fourteen hundred to a factor of four.
 
-@ 그러니 이 기법을 어디에 쓸까 하는 물음은 이렇게 고쳐 묻는 편이 낫다.
-{\it 정수계획으로 옮겨 놓으면 LP가 헐거워지는 자리는 어디인가.} 색이나
-다중도가 붙어 정수계획으로 옮기는 것 자체가 성가신 문제, 가장 싼 것 하나가
-아니라 해를 모조리 훑어야 하는 문제, 그리고 완화가 아니라 기하가 답을 쥐고
-있는 문제. 마지막 것이 \.{examples/hollow}에서 한 일이다. 거기 쓴 하한은
-정확한 완화가 아니라 판의 생김새가 이미 정해 놓은 사실을 알아채는 것뿐이었는데,
-그것이 못 끝낼 계산을 2초로 만들었다. 지금은 그 일을 엔진이 다 한다. 판의
-생김새가 {\it 처음부터\/} 정해 놓은 사실은 세금이 알아채고, 탐색 중에 {\it 새로\/}
-생기는 사실은 쓸기가 알아챈다.
+@ So it is better to ask the question ``Where can we use this technique?'' in
+another way: {\it Where is the LP relaxation loose when we write the problem as
+an integer program?\/} There are problems with colors or multiplicities, which
+are awkward to write as integer programs in the first place. There are problems
+where we need to go through all the solutions, not just find the cheapest one.
+And there are problems where the geometry holds the answer, not a relaxation.
+The last of these is what we do in \.{examples/hollow}. The lower bound there is
+not an exact relaxation. It only notices facts that are already settled by the
+shape of the board, but that was enough to turn a computation that would not
+finish into one that took two seconds. By now the solver does all of that work
+itself. The tax notices the facts that the shape of the board has settled {\it
+from the beginning}, and the sweep notices the {\it new\/} facts that arise
+during the search.
 
-@ 그래도 이 꼴에 들어맞는 문제를 몇 가지 꼽아 둔다. 어느 것이든 위의 물음을
-먼저 던져 볼 일이다.
+@ Still, let me mention a few problems of this form. For each of them, we should
+first ask the question above.
 \smallskip
 {\parindent=2em
-\item{1.} {\it 최소비용 $n$-퀸.} 퀸 하나가 행 하나와 열 하나를 쓴다. 대각선은
-잊는다. \.{ssxcc.gw}의 테스트가 이미 이 꼴이고, 거기 쓴 소박한 하한을 헝가리안으로
-바꾸면 그대로 세진다.
-\item{2.} {\it 최소비용 3차원 짝짓기.} 이 프로그램이 푸는 것이 그 특수한 경우이고,
-일반형도 두 축만 남기면 그대로 배정 문제다. 세 축 가운데 어느 둘을
-남길지 골라 세 가지 하한을 얻고 그 최댓값을 쓸 수도 있다. 다만 앞에 적은
-천장이 그대로 걸리는 자리이기도 하다. 셋을 다 써도 LP 완화 하나만 못하다.
-\item{3.} {\it 시간표 짜기.} 옵션 하나가 교사 하나와 시간 하나를 쓴다. 교실과
-학급은 잊는다. 학교 시간표든 시험 감독이든 같은 모양이다.
-\item{4.} {\it 집합 분할로 푸는 승무원 편성.} 항공사가 실제로 쓰는 얼개이고,
-배정 완화로 하한을 짓는 것 또한 그 바닥의 상투 수단이다. 이쪽은 옵션이 여러
-아이템을 한꺼번에 가져가므로 두 무리를 잘 고르는 눈이 필요하다. 그 바닥이
-열 생성과 LP에 단단히 매여 있다는 것도 적어 두자. 배울 것은 있어도 이길 것은
-없는 쪽이다.
-\item{5.} {\it 라틴 방진 채우기.} 부분적으로 채워진 판을 가장 싸게 마저 채우는
-문제. 횡단 문제와 아이템 구조가 같다.\par}
+\item{1.} {\it Cheapest $n$ queens.} One queen uses one row and one column. We
+forget the diagonals. One of the tests in \.{ssxcc.gw} already has this form,
+and if we replace the simple lower bound there by the Hungarian algorithm, it
+becomes stronger at once.
+\item{2.} {\it Cheapest 3-dimensional matching.} Our program solves a special
+case of this, and the general problem also becomes an assignment problem when we
+keep only two of the dimensions. There are three ways to choose the two
+dimensions that we keep, so we could get three lower bounds and take their
+maximum. But this is also a place where we hit the ceiling that I described.
+Even all three together are never better than the LP relaxation alone.
+\item{3.} {\it Timetables.} An option uses one teacher and one hour. We forget
+the rooms and the classes. A timetable for a school and a schedule for watching
+over examinations have the same form.
+\item{4.} {\it Crew scheduling as set partitioning.} This is the model that
+airlines really use, and lower bounds from an assignment relaxation are a
+standard tool of that trade as well. Here an option takes several items at once,
+so we need a good eye to choose the two groups. I should add that this trade is
+firmly tied to column generation and linear programming. There is much to learn
+from it, but nothing to win.
+\item{5.} {\it Completing a Latin square.} Given a square that is partly filled
+in, what is the cheapest way to fill in the rest? An option puts a symbol into a
+cell, and it covers one cell, one pair (row, symbol), and one pair (column,
+symbol). So the items have the same structure as in our problem.\par}
 
-@ 이 글을 쓰고 난 뒤에 MCC 엔진에도 같은 하한 훅을 달았다. 이진 분기라
-훅을 꽂을 자리가 까다로웠다. 가지를 접는 일은 강제 이동 스택이 비어 있는
-자리에서만 해야 한다. 그러지 않으면 다음 노드가 남겨진 강제 항목을 제 것인 양
-집어 드는데, 이진 분기에서 강제 이동은 분기가 아니라 옵션 하나를 그냥 포함하고
-넘어가는 일이라 대안을 통째로 잃는다. 답은 그럴듯하게 나오고 다만 가장 싸지가
-않다. 무작위로 지은 문제 수천 개를 완전 열거와 맞대 보고서야 잡았다.
+@ After I wrote this document, I put the same hook for a lower bound into the
+MCC solver as well. It was tricky to find the right place for it, because that
+solver branches in binary. We may give up a branch only where the stack of
+forced moves is empty. Otherwise the next node picks up the forced items that
+were left behind as if they were its own; and with binary branching a forced
+move is not a branch at all, but simply includes one option and goes on, so all
+the alternatives are lost. The answer looks plausible, and only fails to be the
+cheapest. I caught this only after I had compared thousands of random problems
+with a complete enumeration.
 
-그 김에 |cells.Frame|도 두 엔진이 함께 쓰는 것이 되었고, |f.Need(item)|이 그 아이템이
-앞으로 적어도 몇 번 더 덮여야 하는지를 알려 준다. XCC에서는 언제나 1이지만
-MCC에서는 여럿일 수 있다. 파티지 퍼즐처럼 다중도로 적는 것이 자연스러운
-문제에 값을 매길 길이 이로써 열렸다. 그 길로 실제로 가 본 것이
-\.{examples/hollow}인데, 거기서는 헝가리안 같은 정확한 완화 대신 기하가 이미
-정해 놓은 사실을 알아채는 하한을 쓴다.
+At the same time |cells.Frame| became something that both solvers share, and
+|f.Need(item)| now tells us at least how many more times that item must be
+covered. With XCC it is always~1, but with MCC it can be larger. So now we can
+also put costs on problems like the partridge puzzle, where multiplicities are
+the natural way to write them. The program in \.{examples/hollow} really goes
+that way. Its lower bound does not come from an exact relaxation like the
+Hungarian algorithm, but from facts that the geometry has already settled.
 
-@ 그리고 하한을 고르는 눈이 곧 실력이라는 것. 두 무리를 어떻게 가르느냐에 따라
-하한의 세기가 달라지고, 여러 갈래를 다 재 보고 가장 센 것을 고를 수도, 여러
-하한의 최댓값을 쓸 수도 있다. 완화를 고르는 일은 결국 곡을 고르는 일과 다르지
-않다.
+@ And finally, the real skill is in an eye for lower bounds. The strength of the
+bound depends on how we choose the two groups. We can measure several choices
+and take the strongest, or we can use the maximum of several bounds. In the end,
+choosing a relaxation is not so different from choosing a piece of music.
 
-그러니 이 글이 남기는 것은 빠른 프로그램이 아니라 짜임새 하나다. 브람스가
-남의 가락을 제 틀에 앉혔듯이 여기서도 남의 알고리즘 둘을 한 틀에 앉혔을 뿐이고,
-그 틀이 얼마나 잘 우는지는 어느 가락을 얹느냐에 달렸다. 라틴 방진에는 잘 울지
-않았다. 값을 해야 할 자리는 따로 있다.
+So what this document leaves behind is not a fast program, but an arrangement.
+Just as Brahms put somebody else's melodies into his own frame, I have only put
+two algorithms of other people into one frame, and how well the frame sounds
+depends on the melodies that we put into it. With Latin squares it did not sound
+so well. The place where it can earn its keep is somewhere else.
 
 \vfill
-\centerline{\it 이 글을 쓰고 있는 지금, 나는 지금 브람스의 헝가리 무곡 제5번을 듣고 있다.}
+\centerline{\it As I write this, I am listening to Brahms's Hungarian Dance No.~5.}
 
-@* 색인.
+@* Index.
