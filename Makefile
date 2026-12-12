@@ -73,13 +73,6 @@ pdf: $(addsuffix .pdf,$(LIB)) zdd/zdd.pdf
 	$(PDFTEX) $*.tex
 	$(PDFTEX) $*.tex
 
-# These documents are written in Korean, and kotexgweb needs luatex.  A static
-# rule per document keeps the generic pdftex rule above from claiming them.
-xccdc.pdf: xccdc.gw
-	$(GWEAVE) $<
-	$(LUATEX) xccdc.tex
-	$(LUATEX) xccdc.tex
-
 # A static pattern rule, so that the generic one above does not claim it and
 # leave its output in the wrong directory.  Korean, so luatex.
 zdd/zdd.pdf: zdd/zdd.gw

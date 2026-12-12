@@ -1,4 +1,4 @@
-//line xccdc.gw:44
+//line xccdc.gw:48
 package dcells
 
 import (
@@ -11,28 +11,28 @@ import (
 	"time"
 )
 
-//line xccdc.gw:178
+//line xccdc.gw:190
 func (s *XCCDC) trigger(opt int) int { return int(s.nd[opt].clr) }
 
-//line xccdc.gw:179
+//line xccdc.gw:191
 func (s *XCCDC) fixit(opt int) int { return int(s.nd[opt].xtra) }
 
-//line xccdc.gw:180
+//line xccdc.gw:192
 func (s *XCCDC) age(opt int) int { return int(s.nd[opt+1].xtra) }
 
 func (s *XCCDC) setTrigger(opt, v int) { s.nd[opt].clr = int32(v) }
 
-//line xccdc.gw:183
+//line xccdc.gw:195
 func (s *XCCDC) setFixit(opt, v int) { s.nd[opt].xtra = int32(v) }
 
-//line xccdc.gw:184
+//line xccdc.gw:196
 func (s *XCCDC) setAge(opt, v int) { s.nd[opt+1].xtra = int32(v) }
 
-//line xccdc.gw:192
+//line xccdc.gw:204
 func (s *XCCDC) getavail() int {
 	if p := int(s.pool[0].r); p != 0 {
 		s.pool[0].r = s.pool[p].r
-		return p // info(p)에 무엇이 있었든 부르는 쪽이 알아서 한다
+		return p // whatever info(p) held is the caller's business
 	}
 	s.poolptr++
 	s.pool = ensure(s.pool, s.poolptr)
@@ -44,10 +44,10 @@ func (s *XCCDC) putavail(p int) {
 	s.pool[0].r = int32(p)
 }
 
-//line xccdc.gw:221
+//line xccdc.gw:235
 func (s *XCCDC) markItems(opt int) {
 
-//line xccdc.gw:237
+//line xccdc.gw:251
 	if s.compatStamp == maxStamp {
 		for k := 0; k < s.itemlen; k++ {
 			s.setMark(int(s.item[k]), 0)
@@ -56,7 +56,7 @@ func (s *XCCDC) markItems(opt int) {
 	}
 	s.compatStamp++
 
-//line xccdc.gw:223
+//line xccdc.gw:237
 	for nn := opt + 1; s.nd[nn].itm > 0; nn++ {
 		ii := int(s.nd[nn].itm)
 		s.setMark(ii, s.compatStamp)
@@ -64,20 +64,20 @@ func (s *XCCDC) markItems(opt int) {
 			if c := int(s.nd[nn].clr); c != 0 {
 				s.setMatch(ii, c)
 			} else {
-				s.setMatch(ii, -1) // 색 없는 아이템은 어느 색과도 맞지 않는다
+				s.setMatch(ii, -1) // an uncolored item matches no color
 			}
 		}
 	}
 }
 
-//line xccdc.gw:254
+//line xccdc.gw:269
 func (s *XCCDC) compatible(p int) (opt int, ok bool) {
 	opt = p
 	for nn := p + 1; nn != p; nn++ {
 		jj := int(s.nd[nn].itm)
 		switch {
 		case jj <= 0:
-			opt = nn + jj - 1 // 사이막이다. 그 옵션 제 사이막으로 되돌아간다
+			opt = nn + jj - 1 // a spacer; jump back to the option's own
 			nn = opt
 		case s.mark(jj) == s.compatStamp:
 			if jj < s.second || s.nd[nn].clr == 0 ||
@@ -89,10 +89,10 @@ func (s *XCCDC) compatible(p int) (opt int, ok bool) {
 	return opt, true
 }
 
-//line xccdc.gw:286
+//line xccdc.gw:302
 func (s *XCCDC) optOut(opt, act int) bool {
 
-//line xccdc.gw:320
+//line xccdc.gw:337
 	for nn := opt + 1; ; nn++ {
 		ii := int(s.nd[nn].itm)
 		if ii <= 0 {
@@ -100,12 +100,12 @@ func (s *XCCDC) optOut(opt, act int) bool {
 		}
 		p := int(s.nd[nn].loc)
 		if p >= s.second && s.pos(ii) >= act {
-			continue // 아이템 ii는 이 가지가 열리기 전에 씻겼다
+			continue // ii was purified before this branch began
 		}
 		sz := s.size(ii) - 1
 		if sz == 0 && p < s.second {
 
-//line xccdc.gw:345
+//line xccdc.gw:362
 			for s.qfront != s.qrear {
 				p := s.qfront
 				s.qfront = int(s.pool[p].r)
@@ -115,7 +115,7 @@ func (s *XCCDC) optOut(opt, act int) bool {
 			}
 			return false
 
-//line xccdc.gw:332
+//line xccdc.gw:349
 		}
 		nnp := int(s.set[ii+sz])
 		s.setSize(ii, sz)
@@ -124,7 +124,7 @@ func (s *XCCDC) optOut(opt, act int) bool {
 		s.updates++
 	}
 
-//line xccdc.gw:288
+//line xccdc.gw:304
 	s.setAge(opt, s.curAge)
 	s.purges++
 	tmin, cutoff := infiniteAge, -1
@@ -135,23 +135,23 @@ func (s *XCCDC) optOut(opt, act int) bool {
 		pp = int(s.pool[q].r)
 		if optp < 0 {
 
-//line xccdc.gw:947
+//line xccdc.gw:987
 			c := -optp - 1
 			if c < s.curAge && ii == int(s.stageStamp[(c+1)>>1]) {
 				hintP, hintQ, cutoff = p, q, c
-				break // 이 아래는 모두 살아 있지 않음이 알려져 있다
+				break // everything below is known to be inactive
 			}
-			s.putavail(p) // 이 귀띔은 철이 지났다
+			s.putavail(p) // the hint has gone stale
 			s.putavail(q)
 			continue
 
-//line xccdc.gw:298
+//line xccdc.gw:314
 		}
 
-//line xccdc.gw:379
+//line xccdc.gw:397
 		t, dead := -1, false
 		if a := s.age(optp); a <= s.curAge {
-			jj := int(s.nd[optp+1].itm) // optp의 첫 아이템, 언제나 주 아이템이다
+			jj := int(s.nd[optp+1].itm) // optp's first item, always primary
 			if int(s.nd[optp+1].loc) >= jj+s.size(jj) {
 				t, dead = a, true
 			}
@@ -160,10 +160,10 @@ func (s *XCCDC) optOut(opt, act int) bool {
 			t, dead = s.curAge, true
 		}
 
-//line xccdc.gw:300
+//line xccdc.gw:316
 		if !dead {
 
-//line xccdc.gw:395
+//line xccdc.gw:413
 			s.pool[p].l = int32(opt)
 			s.pool[q].r = int32(s.fixit(optp))
 			if s.fixit(optp) == 0 {
@@ -175,16 +175,16 @@ func (s *XCCDC) optOut(opt, act int) bool {
 			}
 			s.setFixit(optp, p)
 
-//line xccdc.gw:302
+//line xccdc.gw:318
 			continue
 		}
 		if t < 0 {
-			s.putavail(p) // 이만큼 어린 옵션은 영영 돌아오지 않는다
+			s.putavail(p) // an option this young will never be back
 			s.putavail(q)
 			continue
 		}
 
-//line xccdc.gw:407
+//line xccdc.gw:425
 		if s.trigHead[t] == 0 {
 			s.trigTail[t] = int32(q)
 		}
@@ -194,15 +194,15 @@ func (s *XCCDC) optOut(opt, act int) bool {
 			tmin = t
 		}
 
-//line xccdc.gw:310
+//line xccdc.gw:326
 	}
 
-//line xccdc.gw:962
+//line xccdc.gw:1003
 	pp = 0
 	if hintP != 0 {
 		pp = hintP
 		if tmin <= cutoff {
-			pp = int(s.pool[hintQ].r) // 바구니들이 이 귀띔을 품는다
+			pp = int(s.pool[hintQ].r) // the buckets subsume this hint
 			s.putavail(hintP)
 			s.putavail(hintQ)
 		}
@@ -213,7 +213,7 @@ func (s *XCCDC) optOut(opt, act int) bool {
 		}
 		s.pool[int(s.trigTail[t])].r = int32(pp)
 
-//line xccdc.gw:989
+//line xccdc.gw:1030
 		p := s.getavail()
 		q := s.getavail()
 		s.pool[p].l = int32(-t - 1)
@@ -222,7 +222,7 @@ func (s *XCCDC) optOut(opt, act int) bool {
 		s.pool[q].r = s.trigHead[t]
 		pp = p
 
-//line xccdc.gw:977
+//line xccdc.gw:1018
 		s.trigHead[t] = 0
 	}
 	if s.curAge >= 0 && s.trigHead[s.curAge] != 0 {
@@ -232,11 +232,11 @@ func (s *XCCDC) optOut(opt, act int) bool {
 	}
 	s.setTrigger(opt, pp)
 
-//line xccdc.gw:312
+//line xccdc.gw:328
 	return true
 }
 
-//line xccdc.gw:357
+//line xccdc.gw:374
 func (s *XCCDC) revertFixits(opt int) {
 	var pp int
 	for p := s.fixit(opt); p != 0; p = pp {
@@ -250,7 +250,7 @@ func (s *XCCDC) revertFixits(opt int) {
 	s.setFixit(opt, 0)
 }
 
-//line xccdc.gw:422
+//line xccdc.gw:441
 func (s *XCCDC) emptyQueue() bool {
 	for s.qfront != s.qrear {
 		p := s.qfront
@@ -258,52 +258,52 @@ func (s *XCCDC) emptyQueue() bool {
 		s.qfront = int(s.pool[p].r)
 		s.putavail(p)
 		if s.age(opt) != infiniteAge {
-			s.revertFixits(opt) // 그사이에 opt 자신이 솎였다
+			s.revertFixits(opt) // opt itself was purged in the meantime
 			continue
 		}
 		s.markItems(opt)
 
-//line xccdc.gw:439
+//line xccdc.gw:458
 		var pp int
 		for p := s.fixit(opt); p != 0; p = pp {
 			q := int(s.pool[p].r)
-			ii := int(s.pool[q].l) // opt에 없는 주 아이템
+			ii := int(s.pool[q].l) // a primary item not in opt
 			pp = int(s.pool[q].r)
 			found := false
 			for c, end := ii, ii+s.size(ii); c < end; c++ {
 				if optp, ok := s.compatible(int(s.set[c])); ok {
 
-//line xccdc.gw:462
+//line xccdc.gw:481
 					s.pool[p].l = int32(opt)
 					s.pool[q].r = int32(s.trigger(optp))
 					s.setTrigger(optp, p)
 
-//line xccdc.gw:448
+//line xccdc.gw:467
 					found = true
 					break
 				}
 			}
 			if !found {
 
-//line xccdc.gw:470
+//line xccdc.gw:489
 				s.setFixit(opt, p)
 				s.revertFixits(opt)
 				if !s.optOut(opt, s.active) {
 					return false
 				}
 
-//line xccdc.gw:454
+//line xccdc.gw:473
 				break
 			}
 		}
 		s.setFixit(opt, 0)
 
-//line xccdc.gw:434
+//line xccdc.gw:453
 	}
 	return true
 }
 
-//line xccdc.gw:483
+//line xccdc.gw:503
 func (s *XCCDC) establishDC() bool {
 	s.curAge = -1
 	s.qfront = s.getavail()
@@ -311,11 +311,11 @@ func (s *XCCDC) establishDC() bool {
 	for opt := 0; opt < s.lastNode; opt += int(s.nd[opt].loc) + 1 {
 		s.markItems(opt)
 
-//line xccdc.gw:499
+//line xccdc.gw:519
 		for k := 0; k < s.osecond; k++ {
 			ii := int(s.item[k])
 			if s.mark(ii) == s.compatStamp {
-				continue // ii는 opt 안에 있으니 증인이 필요 없다
+				continue // ii is in opt, so no witness is called for
 			}
 			found := false
 			for c, end := ii, ii+s.size(ii); c < end; c++ {
@@ -325,12 +325,12 @@ func (s *XCCDC) establishDC() bool {
 					s.pool[p].r = int32(q)
 					s.pool[q].l = int32(ii)
 
-//line xccdc.gw:462
+//line xccdc.gw:481
 					s.pool[p].l = int32(opt)
 					s.pool[q].r = int32(s.trigger(optp))
 					s.setTrigger(optp, p)
 
-//line xccdc.gw:512
+//line xccdc.gw:532
 					found = true
 					break
 				}
@@ -339,42 +339,42 @@ func (s *XCCDC) establishDC() bool {
 				if !s.optOut(opt, s.active) {
 					return false
 				}
-				break // opt는 사라졌다. 다음 것으로 간다
+				break // opt is gone; on to the next one
 			}
 		}
 
-//line xccdc.gw:490
+//line xccdc.gw:510
 	}
 	return s.emptyQueue()
 }
 
-//line xccdc.gw:592
+//line xccdc.gw:617
 const (
-	dcExtra     = 5       // 아이템 밑자리 아래에 맡아 두는 set 칸
-	dcIprop     = 5       // 입력 단계의 자리 간격
-	infiniteAge = 1 << 29 // 솎인 옵션이 가질 수 없는 나이
+	dcExtra     = 5       // set entries reserved below each item's base
+	dcIprop     = 5       // input-phase slot spacing
+	infiniteAge = 1 << 29 // an age no purged option can have
 	maxStamp    = 1<<31 - 1
 
-//line xccdc.gw:597
+//line xccdc.gw:622
 )
 
 type dcnode struct {
-	itm, loc, clr, xtra int32 // itm과 clr은 입력 뒤 굳고, loc이 춤춘다
+	itm, loc, clr, xtra int32 // itm and clr are fixed after input; loc dances
 }
 
-//line xccdc.gw:624
+//line xccdc.gw:650
 type XCCDC struct {
 
-//line xccdc.gw:90
-	Debug         bool          // 입력 요약과 마무리 통계를 stderr에 찍는다
-	PulseInterval time.Duration // 양수이면 이따금 Heartbeat 문자열을 내준다
+//line xccdc.gw:95
+	Debug         bool          // print input summary and final stats to stderr
+	PulseInterval time.Duration // if positive, offer periodic Heartbeat strings
 
-//line xccdc.gw:626
+//line xccdc.gw:652
 	ctx context.Context
 
-//line xccdc.gw:628
+//line xccdc.gw:654
 
-//line xccdc.gw:637
+//line xccdc.gw:663
 	nd       []dcnode
 	lastNode int
 	item     []int32
@@ -388,62 +388,62 @@ type XCCDC struct {
 	baditem  int
 	osecond  int
 
-//line xccdc.gw:629
+//line xccdc.gw:655
 
-//line xccdc.gw:97
-	names      []string // 아이템 번호(1부터)로 찾는, 가둬 둔 아이템 이름
+//line xccdc.gw:102
+	names      []string // interned item names, by item number (1-based)
 	nameIndex  map[string]int
-	colorNames []string // 색 번호(1부터, 0은 "색 없음")로 찾는, 가둬 둔 색 이름
+	colorNames []string // interned colors, by id (1-based; 0 means "no color")
 	colorIndex map[string]int
 
-//line xccdc.gw:630
+//line xccdc.gw:656
 
-//line xccdc.gw:655
-	pool         []twoints // info는 .l, link는 .r. 0번 칸이 빈 목록의 머리다
+//line xccdc.gw:682
+	pool         []twoints // info in .l, link in .r; cell 0 heads the free list
 	poolptr      int
 	qfront       int
 	qrear        int
-	trigHead     []int32 // 나이로 찾는 바구니, 목록을 다시 지을 때 쓴다
+	trigHead     []int32 // buckets, indexed by age, used while rebuilding a list
 	trigTail     []int32
 	compatStamp  int
 	curStamp     int32
 	biggestStamp int32
 
-//line xccdc.gw:631
+//line xccdc.gw:657
 
-//line xccdc.gw:671
+//line xccdc.gw:698
 	chosen     []int32
 	stageStamp []int32
 	savestack  []twoints
 	saveptr    int
 	curAge     int
 
-//line xccdc.gw:632
+//line xccdc.gw:658
 
-//line xccdc.gw:106
+//line xccdc.gw:111
 	updates uint64
 	nodes   uint64
 	purges  uint64
 	options uint64
 	count   uint64
 
-//line xccdc.gw:633
+//line xccdc.gw:659
 
-//line xccdc.gw:113
+//line xccdc.gw:118
 	solStream chan []Option
 	heartbeat chan string
 	pulse     *time.Ticker
 
-//line xccdc.gw:634
+//line xccdc.gw:660
 }
 
-//line xccdc.gw:684
+//line xccdc.gw:712
 func NewXCCDC() *XCCDC {
 	return &XCCDC{
 		second:     secondUnset,
-		names:      []string{""}, // 아이템 번호는 1부터다
+		names:      []string{""}, // item numbers are 1-based
 		nameIndex:  make(map[string]int),
-		colorNames: []string{""}, // 0번 색은 "색 없음"이다
+		colorNames: []string{""}, // color 0 means "no color"
 		colorIndex: make(map[string]int),
 		pool:       make([]twoints, 2),
 		poolptr:    1,
@@ -462,42 +462,42 @@ func (s *XCCDC) WithContext(ctx context.Context) *XCCDC {
 
 func (s *XCCDC) Updates() uint64 { return s.updates }
 
-//line xccdc.gw:707
+//line xccdc.gw:735
 func (s *XCCDC) Nodes() uint64 { return s.nodes }
 
-//line xccdc.gw:708
+//line xccdc.gw:736
 func (s *XCCDC) Purges() uint64 { return s.purges }
 
-//line xccdc.gw:714
+//line xccdc.gw:742
 func (s *XCCDC) size(x int) int { return int(s.set[x-1]) }
 
-//line xccdc.gw:715
+//line xccdc.gw:743
 func (s *XCCDC) pos(x int) int { return int(s.set[x-2]) }
 
-//line xccdc.gw:716
+//line xccdc.gw:744
 func (s *XCCDC) itemNo(x int) int { return int(s.set[x-3]) }
 
-//line xccdc.gw:717
+//line xccdc.gw:745
 func (s *XCCDC) mark(x int) int { return int(s.set[x-4]) }
 
-//line xccdc.gw:718
+//line xccdc.gw:746
 func (s *XCCDC) match(x int) int { return int(s.set[x-5]) }
 
 func (s *XCCDC) setSize(x, v int) { s.set[x-1] = int32(v) }
 
-//line xccdc.gw:721
+//line xccdc.gw:749
 func (s *XCCDC) setPos(x, v int) { s.set[x-2] = int32(v) }
 
-//line xccdc.gw:722
+//line xccdc.gw:750
 func (s *XCCDC) setItemNo(x, v int) { s.set[x-3] = int32(v) }
 
-//line xccdc.gw:723
+//line xccdc.gw:751
 func (s *XCCDC) setMark(x, v int) { s.set[x-4] = int32(v) }
 
-//line xccdc.gw:724
+//line xccdc.gw:752
 func (s *XCCDC) setMatch(x, v int) { s.set[x-5] = int32(v) }
 
-//line xccdc.gw:731
+//line xccdc.gw:760
 func (s *XCCDC) internName(name string) (num int, ok bool) {
 	if _, dup := s.nameIndex[name]; dup {
 		return 0, false
@@ -518,7 +518,7 @@ func (s *XCCDC) internColor(name string) int {
 	return id
 }
 
-//line xccdc.gw:757
+//line xccdc.gw:787
 func (s *XCCDC) Dance(rd io.Reader) *Result {
 	s.inputMatrix(rd)
 	s.solStream = make(chan []Option)
@@ -528,25 +528,25 @@ func (s *XCCDC) Dance(rd io.Reader) *Result {
 		defer close(s.solStream)
 		defer close(s.heartbeat)
 
-//line xccdc.gw:766
+//line xccdc.gw:796
 
-//line xccdc.gw:793
+//line xccdc.gw:825
 		if s.Debug {
 			fmt.Fprintf(os.Stderr,
 				"(%d options, %d+%d items, %d entries successfully read)\n",
 				s.options, s.osecond, s.itemlen-s.osecond, s.lastNode)
 		}
 
-//line xccdc.gw:767
+//line xccdc.gw:797
 		if s.PulseInterval > 0 {
 			s.pulse = time.NewTicker(s.PulseInterval)
 			defer s.pulse.Stop()
 		}
 
-//line xccdc.gw:782
+//line xccdc.gw:813
 		if s.baditem == 0 && s.establishDC() {
 
-//line xccdc.gw:527
+//line xccdc.gw:548
 			for opt := 0; opt < s.lastNode; opt += int(s.nd[opt].loc) + 1 {
 				if s.age(opt) < 0 {
 					continue
@@ -570,21 +570,21 @@ func (s *XCCDC) Dance(rd io.Reader) *Result {
 				}
 			}
 
-//line xccdc.gw:784
+//line xccdc.gw:815
 
-//line xccdc.gw:800
+//line xccdc.gw:832
 			if s.Debug {
 				fmt.Fprintf(os.Stderr, "Domain consistency purged %d of %d options.\n",
 					s.purges, s.options)
 			}
 
-//line xccdc.gw:785
+//line xccdc.gw:816
 			s.search(0)
 		}
 
-//line xccdc.gw:772
+//line xccdc.gw:802
 
-//line xccdc.gw:806
+//line xccdc.gw:838
 		if s.Debug {
 			plural := "s"
 			if s.count == 1 {
@@ -595,25 +595,25 @@ func (s *XCCDC) Dance(rd io.Reader) *Result {
 				s.count, plural, s.updates, s.nodes, s.purges)
 		}
 
-//line xccdc.gw:773
+//line xccdc.gw:803
 	}()
 
 	return &Result{Solutions: s.solStream, Heartbeat: s.heartbeat}
 }
 
-//line xccdc.gw:825
+//line xccdc.gw:858
 func (s *XCCDC) search(stage int) bool {
 
-//line xccdc.gw:861
+//line xccdc.gw:894
 	s.stageStamp = ensure(s.stageStamp, stage+1)
 	s.trigHead = ensure(s.trigHead, 2*stage+2)
 	s.trigTail = ensure(s.trigTail, 2*stage+2)
 
-//line xccdc.gw:1004
+//line xccdc.gw:1047
 	s.biggestStamp++
 	if s.biggestStamp == maxStamp {
 
-//line xccdc.gw:1018
+//line xccdc.gw:1061
 		for k := 0; k < s.lastNode; k += int(s.nd[k].loc) + 1 {
 			for p := s.trigger(k); p != 0; p = int(s.pool[p].r) {
 				if s.pool[p].l < 0 {
@@ -626,7 +626,7 @@ func (s *XCCDC) search(stage int) bool {
 			}
 		}
 
-//line xccdc.gw:1007
+//line xccdc.gw:1050
 		for k := 0; k < stage; k++ {
 			s.stageStamp[k] = int32(k)
 		}
@@ -634,10 +634,10 @@ func (s *XCCDC) search(stage int) bool {
 	}
 	s.curStamp = s.biggestStamp
 
-//line xccdc.gw:865
+//line xccdc.gw:898
 	s.stageStamp[stage] = s.curStamp
 
-//line xccdc.gw:827
+//line xccdc.gw:860
 	mark := s.saveptr
 	for {
 		s.nodes++
@@ -659,7 +659,7 @@ func (s *XCCDC) search(stage int) bool {
 			s.saveSizes()
 		}
 
-//line xccdc.gw:872
+//line xccdc.gw:905
 		s.curAge = stage + stage + 1
 		if s.includeOption(opt) && s.emptyQueue() {
 			if !s.search(stage + 1) {
@@ -667,29 +667,29 @@ func (s *XCCDC) search(stage int) bool {
 			}
 		}
 
-//line xccdc.gw:848
+//line xccdc.gw:881
 		if t == 1 {
-			return true // 고를 것이 없었으니 달리 갈 길도 없다
+			return true // the choice was forced; there is no alternative
 		}
 
-//line xccdc.gw:884
+//line xccdc.gw:918
 		s.restoreSizes(mark)
 		s.curAge = stage + stage
 		if !s.purgeOption(opt, s.active) || !s.emptyQueue() {
 			return true
 		}
 
-//line xccdc.gw:852
+//line xccdc.gw:885
 	}
 }
 
-//line xccdc.gw:896
+//line xccdc.gw:931
 func (s *XCCDC) chooseItem() (best, score int) {
 	score = infSize
 	for k := 0; score > 1 && k < s.active; k++ {
 		x := int(s.item[k])
 		if x >= s.second {
-			continue // 부 아이템에서는 분기하지 않는다
+			continue // secondary items are not branched on
 		}
 		switch sz := s.size(x); {
 		case sz < score:
@@ -701,11 +701,11 @@ func (s *XCCDC) chooseItem() (best, score int) {
 	return best, score
 }
 
-//line xccdc.gw:1038
+//line xccdc.gw:1083
 func (s *XCCDC) includeOption(node int) bool {
 	opt := s.optionOf(node)
 
-//line xccdc.gw:1058
+//line xccdc.gw:1104
 	p := s.active
 	s.oactive = s.active
 	for q := opt + 1; s.nd[q].itm > 0; q++ {
@@ -725,13 +725,13 @@ func (s *XCCDC) includeOption(node int) bool {
 	}
 	s.active = p
 
-//line xccdc.gw:1041
+//line xccdc.gw:1086
 	for k := s.active; k < s.oactive; k++ {
 		x := int(s.item[k])
 		end := x + s.size(x) - 1
 		if x >= s.second && s.match(x) != 0 {
 
-//line xccdc.gw:1081
+//line xccdc.gw:1127
 			c := s.match(x)
 			for ; end >= x; end-- {
 				optp := int(s.set[end])
@@ -740,10 +740,10 @@ func (s *XCCDC) includeOption(node int) bool {
 				}
 			}
 
-//line xccdc.gw:1046
+//line xccdc.gw:1091
 		} else {
 
-//line xccdc.gw:1090
+//line xccdc.gw:1136
 			for ; end >= x; end-- {
 				optp := s.optionOf(int(s.set[end]))
 				if optp != opt && !s.optOut(optp, s.oactive) {
@@ -751,11 +751,11 @@ func (s *XCCDC) includeOption(node int) bool {
 				}
 			}
 
-//line xccdc.gw:1048
+//line xccdc.gw:1093
 		}
 	}
 
-//line xccdc.gw:1104
+//line xccdc.gw:1151
 	for k := s.active; k < s.oactive; k++ {
 		x := int(s.item[k])
 		if x < s.second {
@@ -764,11 +764,11 @@ func (s *XCCDC) includeOption(node int) bool {
 	}
 	s.setAge(opt, s.curAge)
 
-//line xccdc.gw:1051
+//line xccdc.gw:1096
 	return true
 }
 
-//line xccdc.gw:1116
+//line xccdc.gw:1163
 func (s *XCCDC) purgeOption(node, act int) bool {
 	return s.optOut(s.optionOf(node), act)
 }
@@ -779,7 +779,7 @@ func (s *XCCDC) optionOf(node int) int {
 	return node
 }
 
-//line xccdc.gw:1135
+//line xccdc.gw:1183
 func (s *XCCDC) saveSizes() {
 	s.savestack = ensure(s.savestack, s.saveptr+s.active)
 	for p := 0; p < s.active; p++ {
@@ -798,7 +798,7 @@ func (s *XCCDC) restoreSizes(mark int) {
 	}
 }
 
-//line xccdc.gw:1158
+//line xccdc.gw:1207
 func (s *XCCDC) visit(stage int) bool {
 	s.count++
 	sol := make([]Option, stage)
@@ -813,7 +813,7 @@ func (s *XCCDC) visit(stage int) bool {
 	}
 }
 
-//line xccdc.gw:1176
+//line xccdc.gw:1225
 func (s *XCCDC) tick() {
 	if s.pulse == nil {
 		return
@@ -829,10 +829,10 @@ func (s *XCCDC) tick() {
 	}
 }
 
-//line xccdc.gw:1198
+//line xccdc.gw:1249
 func (s *XCCDC) option(p int) Option {
 	for s.nd[p-1].itm > 0 {
-		p-- // 옵션의 첫 노드로 간다
+		p-- // move to the option's first node
 	}
 	var opt Option
 	for q := p; s.nd[q].itm > 0; q++ {
@@ -845,17 +845,17 @@ func (s *XCCDC) option(p int) Option {
 	return opt
 }
 
-//line xccdc.gw:1221
+//line xccdc.gw:1273
 func (s *XCCDC) inputMatrix(rd io.Reader) {
 	br := bufio.NewReader(rd)
 	s.readItemNames(br)
 	s.readOptions(br)
 }
 
-//line xccdc.gw:1237
+//line xccdc.gw:1289
 func (s *XCCDC) readItemNames(br *bufio.Reader) {
 
-//line xccdc.gw:1260
+//line xccdc.gw:1312
 	var buf []byte
 	var p int
 	found := false
@@ -873,14 +873,14 @@ func (s *XCCDC) readItemNames(br *bufio.Reader) {
 		failf("no items")
 	}
 
-//line xccdc.gw:1239
+//line xccdc.gw:1291
 	for buf[p] != 0 {
 		name, next := token(buf, p, false)
 		if name == "|" {
 			if s.second != secondUnset {
 				failf("item name line contains | twice")
 			}
-			s.second = len(s.names) // 다음 아이템의 번호
+			s.second = len(s.names) // the next item's number
 		} else {
 			if strings.ContainsAny(name, ":|") {
 				failf("illegal character in item name: %q", name)
@@ -891,10 +891,10 @@ func (s *XCCDC) readItemNames(br *bufio.Reader) {
 		}
 		p = skipSpace(buf, next)
 	}
-	s.lastItm = len(s.names) // 아이템 수 + 1 (names[0]은 쓰지 않는다)
+	s.lastItm = len(s.names) // items + 1 (names[0] is unused)
 }
 
-//line xccdc.gw:1280
+//line xccdc.gw:1332
 func (s *XCCDC) readOptions(br *bufio.Reader) {
 	for {
 		buf, ok := nextLine(br)
@@ -909,13 +909,13 @@ func (s *XCCDC) readOptions(br *bufio.Reader) {
 	s.finalize()
 }
 
-//line xccdc.gw:1299
+//line xccdc.gw:1352
 func (s *XCCDC) readOption(buf []byte) {
 	spacer := s.lastNode
 	hasPrimary := false
 	for p := skipSpace(buf, 0); buf[p] != 0; {
 
-//line xccdc.gw:1321
+//line xccdc.gw:1374
 		name, next := token(buf, p, true)
 		if name == "" {
 			failf("empty item name")
@@ -938,12 +938,12 @@ func (s *XCCDC) readOption(buf []byte) {
 		}
 		p = skipSpace(buf, next)
 
-//line xccdc.gw:1304
+//line xccdc.gw:1357
 	}
 
 	if !hasPrimary {
 
-//line xccdc.gw:1347
+//line xccdc.gw:1400
 		for s.lastNode > spacer {
 			slot := int(s.nd[s.lastNode+1].itm) * dcIprop
 			s.setSize(slot, s.size(slot)-1)
@@ -951,7 +951,7 @@ func (s *XCCDC) readOption(buf []byte) {
 			s.lastNode--
 		}
 
-//line xccdc.gw:1308
+//line xccdc.gw:1361
 		return
 	}
 	s.nd[spacer].loc = int32(s.lastNode - spacer)
@@ -961,7 +961,7 @@ func (s *XCCDC) readOption(buf []byte) {
 	s.nd[s.lastNode].itm = int32(spacer + 1 - s.lastNode)
 }
 
-//line xccdc.gw:1365
+//line xccdc.gw:1419
 func (s *XCCDC) createNode(m, spacer int, hasPrimary *bool) int {
 	slot := m * dcIprop
 	s.set = ensure(s.set, slot)
@@ -987,13 +987,13 @@ func (s *XCCDC) createNode(m, spacer int, hasPrimary *bool) int {
 	return at
 }
 
-//line xccdc.gw:1392
+//line xccdc.gw:1447
 func (s *XCCDC) finalize() {
 
-//line xccdc.gw:1403
+//line xccdc.gw:1458
 	s.active, s.itemlen = s.lastItm-1, s.lastItm-1
 	s.item = ensure(s.item, s.itemlen)
-	s.set = ensure(s.set, s.itemlen*dcIprop+1) // 입력 자리를 모두 읽을 수 있게
+	s.set = ensure(s.set, s.itemlen*dcIprop+1) // all input slots readable
 
 	j := dcExtra
 	k := 0
@@ -1009,9 +1009,9 @@ func (s *XCCDC) finalize() {
 		s.osecond = s.second - 1
 	}
 
-//line xccdc.gw:1394
+//line xccdc.gw:1449
 
-//line xccdc.gw:1425
+//line xccdc.gw:1481
 	for ; k != 0; k-- {
 		base := int(s.item[k-1])
 		if k == s.second {
@@ -1026,9 +1026,9 @@ func (s *XCCDC) finalize() {
 		s.setMark(base, 0)
 	}
 
-//line xccdc.gw:1395
+//line xccdc.gw:1450
 
-//line xccdc.gw:1443
+//line xccdc.gw:1499
 	for k = 1; k < s.lastNode; k++ {
 		if s.nd[k].itm <= 0 {
 			continue
@@ -1040,5 +1040,5 @@ func (s *XCCDC) finalize() {
 		s.set[loc] = int32(k)
 	}
 
-//line xccdc.gw:1396
+//line xccdc.gw:1451
 }
