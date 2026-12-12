@@ -13,32 +13,32 @@ import (
 	"time"
 )
 
-//line ssxcc.gw:148
-const primExtra = 4 // 아이템 밑자리 아래에 잡아 두는 set 칸의 수
+//line ssxcc.gw:152
+const primExtra = 4 // set entries reserved below each item's base
 
 type twoints struct {
 	l, r int32
 }
 
-//line ssxcc.gw:161
+//line ssxcc.gw:165
 type XCC struct {
 
-//line ssxcc.gw:81
-	Debug         bool          // 입력 요약과 마무리 통계를 stderr에 찍는다
-	PulseInterval time.Duration // 양수이면 이따금 Heartbeat 문자열을 내준다
+//line ssxcc.gw:83
+	Debug         bool          // print input summary and final stats to stderr
+	PulseInterval time.Duration // if positive, offer periodic Heartbeat strings
 
-//line ssxcc.gw:701
-	Bound func(Frame) int // 앞으로 치를 값의 하한, nil이어도 된다
+//line ssxcc.gw:720
+	Bound func(Frame) int // lower bound on the cost still to come; may be nil
 
-//line ssxcc.gw:706
-	Best int // Minimize에서 가장 싼 덮개를 몇 개나 찾을 것인가
+//line ssxcc.gw:725
+	Best int // with Minimize, how many of the cheapest covers to hunt for
 
-//line ssxcc.gw:163
+//line ssxcc.gw:167
 	ctx context.Context
 
-//line ssxcc.gw:165
+//line ssxcc.gw:169
 
-//line ssxcc.gw:175
+//line ssxcc.gw:179
 	nd       []node
 	lastNode int
 	item     []int32
@@ -52,67 +52,67 @@ type XCC struct {
 	baditem  int
 	osecond  int
 
-//line ssxcc.gw:166
+//line ssxcc.gw:170
 
-//line ssxcc.gw:88
-	names      []string // 아이템 번호(1부터)로 찾는, 가둬 둔 아이템 이름
+//line ssxcc.gw:90
+	names      []string // interned item names, by item number (1-based)
 	nameIndex  map[string]int
-	colorNames []string // 색 번호(1부터, 0은 "색 없음")로 찾는, 가둬 둔 색 이름
+	colorNames []string // interned colors, by id (1-based; 0 means "no color")
 	colorIndex map[string]int
 
-//line ssxcc.gw:167
+//line ssxcc.gw:171
 
-//line ssxcc.gw:98
+//line ssxcc.gw:100
 	force  []int32
 	forced int
 
-//line ssxcc.gw:168
+//line ssxcc.gw:172
 
-//line ssxcc.gw:189
+//line ssxcc.gw:193
 	choice    []int32
 	saved     []int32
 	savestack []twoints
 	saveptr   int
 
-//line ssxcc.gw:169
+//line ssxcc.gw:173
 
-//line ssxcc.gw:717
+//line ssxcc.gw:739
 	minimizing bool
-	optNo      []int32     // 노드 -> 그 노드가 속한 옵션
-	optCost    []int64     // 옵션 번호 -> 부르는 쪽이 매긴 값
-	optTax     []int64     // 옵션 번호 -> 그 값에 든 세금
-	itemBase   []int32     // 아이템 번호 -> set 안의 밑자리
-	cost       int64       // 이제껏 맡긴 옵션들의 값
-	taxDue     int64       // 아직 덮이지 않은 주 아이템들의 세금 합
-	podium     []int64     // 이제껏 가장 싼 덮개 Best개의 값, 최대 힙
-	byNet      []pricedOpt // 모든 옵션, 순값이 비싼 것부터
-	sweptAt    []int32     // 층 -> 그 마디가 byNet의 어디까지 쓸었는가
+	optNo      []int32     // by node: the option that the node belongs to
+	optCost    []int64     // by option number: the price the caller put on it
+	optTax     []int64     // by option number: the tax included in that price
+	itemBase   []int32     // by item number: its base in |set|
+	cost       int64       // price of the options committed so far
+	taxDue     int64       // total tax on the primary items not yet covered
+	podium     []int64     // prices of the |Best| cheapest covers so far, a max-heap
+	byNet      []pricedOpt // every option, dearest net cost first
+	sweptAt    []int32     // by level: how far along |byNet| that node has swept
 
-//line ssxcc.gw:170
+//line ssxcc.gw:174
 
-//line ssxcc.gw:102
+//line ssxcc.gw:104
 	updates uint64
 	nodes   uint64
 	options uint64
 	count   uint64
 
-//line ssxcc.gw:171
+//line ssxcc.gw:175
 
-//line ssxcc.gw:108
+//line ssxcc.gw:110
 	solStream chan []Option
 	heartbeat chan string
 	pulse     *time.Ticker
 
-//line ssxcc.gw:172
+//line ssxcc.gw:176
 }
 
-//line ssxcc.gw:202
+//line ssxcc.gw:206
 func NewXCC() *XCC {
 	return &XCC{
 		second:     secondUnset,
-		names:      []string{""}, // 아이템 번호는 1부터다
+		names:      []string{""}, // item numbers are 1-based
 		nameIndex:  make(map[string]int),
-		colorNames: []string{""}, // 색 0은 "색 없음"을 뜻한다
+		colorNames: []string{""}, // color 0 means "no color"
 		colorIndex: make(map[string]int),
 		ctx:        context.Background(),
 	}
@@ -129,27 +129,27 @@ func (s *XCC) WithContext(ctx context.Context) *XCC {
 
 func (s *XCC) Updates() uint64 { return s.updates }
 
-//line ssxcc.gw:223
+//line ssxcc.gw:227
 func (s *XCC) Nodes() uint64 { return s.nodes }
 
-//line ssxcc.gw:230
+//line ssxcc.gw:235
 func (s *XCC) size(x int) int { return int(s.set[x-1]) }
 
-//line ssxcc.gw:231
+//line ssxcc.gw:236
 func (s *XCC) pos(x int) int { return int(s.set[x-2]) }
 
-//line ssxcc.gw:232
+//line ssxcc.gw:237
 func (s *XCC) itemNo(x int) int { return int(s.set[x-3]) }
 
 func (s *XCC) setSize(x, v int) { s.set[x-1] = int32(v) }
 
-//line ssxcc.gw:235
+//line ssxcc.gw:240
 func (s *XCC) setPos(x, v int) { s.set[x-2] = int32(v) }
 
-//line ssxcc.gw:236
+//line ssxcc.gw:241
 func (s *XCC) setItemNo(x, v int) { s.set[x-3] = int32(v) }
 
-//line ssxcc.gw:242
+//line ssxcc.gw:247
 func (s *XCC) internName(name string) (num int, ok bool) {
 	if _, dup := s.nameIndex[name]; dup {
 		return 0, false
@@ -170,11 +170,11 @@ func (s *XCC) internColor(name string) int {
 	return id
 }
 
-//line ssxcc.gw:267
+//line ssxcc.gw:273
 func (s *XCC) Dance(rd io.Reader) *Result {
 	s.inputMatrix(rd)
 
-//line ssxcc.gw:277
+//line ssxcc.gw:284
 	s.solStream = make(chan []Option)
 	s.heartbeat = make(chan string)
 
@@ -182,16 +182,16 @@ func (s *XCC) Dance(rd io.Reader) *Result {
 		defer close(s.solStream)
 		defer close(s.heartbeat)
 
-//line ssxcc.gw:284
+//line ssxcc.gw:291
 
-//line ssxcc.gw:302
+//line ssxcc.gw:309
 		if s.Debug {
 			fmt.Fprintf(os.Stderr,
 				"(%d options, %d+%d items, %d entries successfully read)\n",
 				s.options, s.osecond, s.itemlen-s.osecond, s.lastNode)
 		}
 
-//line ssxcc.gw:285
+//line ssxcc.gw:292
 		if s.PulseInterval > 0 {
 			s.pulse = time.NewTicker(s.PulseInterval)
 			defer s.pulse.Stop()
@@ -201,9 +201,9 @@ func (s *XCC) Dance(rd io.Reader) *Result {
 			s.search(0)
 		}
 
-//line ssxcc.gw:294
+//line ssxcc.gw:301
 
-//line ssxcc.gw:309
+//line ssxcc.gw:316
 		if s.Debug {
 			plural := "s"
 			if s.count == 1 {
@@ -213,15 +213,15 @@ func (s *XCC) Dance(rd io.Reader) *Result {
 				s.count, plural, s.updates, s.nodes)
 		}
 
-//line ssxcc.gw:295
+//line ssxcc.gw:302
 	}()
 
 	return &Result{Solutions: s.solStream, Heartbeat: s.heartbeat}
 
-//line ssxcc.gw:270
+//line ssxcc.gw:276
 }
 
-//line ssxcc.gw:325
+//line ssxcc.gw:333
 func (s *XCC) search(level int) bool {
 	s.nodes++
 	select {
@@ -231,21 +231,21 @@ func (s *XCC) search(level int) bool {
 	}
 	s.tick()
 
-//line ssxcc.gw:857
+//line ssxcc.gw:891
 	if s.minimizing {
 		rest := s.taxDue
 		if s.Bound != nil {
 			rest = max(rest, int64(s.Bound(Frame{s})))
 		}
 		if s.cost+rest >= s.podium[0] {
-			s.forced = 0 // 이 마디가 맡을 강제 이동은 이제 묵은 것이다
+			s.forced = 0 // the forced moves meant for this node are now stale
 			return true
 		}
 	}
 
-//line ssxcc.gw:334
+//line ssxcc.gw:342
 
-//line ssxcc.gw:935
+//line ssxcc.gw:972
 	if s.minimizing {
 		budget := s.podium[0] - s.cost - s.taxDue
 		p := 0
@@ -254,16 +254,16 @@ func (s *XCC) search(level int) bool {
 		}
 		for ; p < len(s.byNet) && s.byNet[p].net >= budget; p++ {
 
-//line ssxcc.gw:955
+//line ssxcc.gw:993
 			for nn := int(s.byNet[p].node); s.nd[nn].itm > 0; nn++ {
 				u, v := int(s.nd[nn].itm), int(s.nd[nn].loc)
 				if s.pos(u) >= s.active || v >= u+s.size(u) {
-					continue // 살아 있지 않은 아이템이거나, 이 옵션이 이미 떠난 집합이다
+					continue // an inactive item, or one this option has already left
 				}
 				ss := s.size(u) - 1
 				if ss == 0 && u < s.second {
 					s.forced = 0
-					return true // 주 아이템에 감당할 수 있는 옵션이 하나도 남지 않았다
+					return true // a primary item has nothing left that it can afford
 				}
 				nnp := int(s.set[u+ss])
 				s.setSize(u, ss)
@@ -272,19 +272,19 @@ func (s *XCC) search(level int) bool {
 				s.updates++
 			}
 
-//line ssxcc.gw:943
+//line ssxcc.gw:980
 		}
 		s.sweptAt = ensure(s.sweptAt, level+1)
 		s.sweptAt[level] = int32(p)
 	}
 
-//line ssxcc.gw:336
+//line ssxcc.gw:344
 	best, solution := s.chooseItem()
 	if solution {
 		return s.visit(level)
 	}
 
-//line ssxcc.gw:356
+//line ssxcc.gw:365
 	s.swapOut(best)
 	s.oactive = s.active
 	s.hide(best, 0, 0)
@@ -294,21 +294,21 @@ func (s *XCC) search(level int) bool {
 		opt := int(s.set[c])
 		s.choice[level] = int32(opt)
 
-//line ssxcc.gw:872
+//line ssxcc.gw:907
 		price, tax := int64(0), int64(0)
 		if s.minimizing {
 			o := s.optNo[opt]
 			price, tax = s.optCost[o], s.optTax[o]
 		}
 
-//line ssxcc.gw:365
+//line ssxcc.gw:374
 
-//line ssxcc.gw:994
+//line ssxcc.gw:1032
 		if s.minimizing && s.cost+price+s.taxDue-tax >= s.podium[0] {
 			continue
 		}
 
-//line ssxcc.gw:366
+//line ssxcc.gw:375
 		s.cost += price
 		s.taxDue -= tax
 		if s.commitOption(opt) {
@@ -321,11 +321,11 @@ func (s *XCC) search(level int) bool {
 		s.taxDue += tax
 	}
 
-//line ssxcc.gw:341
+//line ssxcc.gw:349
 	return true
 }
 
-//line ssxcc.gw:390
+//line ssxcc.gw:399
 func (s *XCC) chooseItem() (best int, solution bool) {
 	for s.forced != 0 {
 		s.forced--
@@ -334,16 +334,16 @@ func (s *XCC) chooseItem() (best int, solution bool) {
 		}
 	}
 
-//line ssxcc.gw:412
+//line ssxcc.gw:422
 	score := infSize
 	for k := 0; k < s.active; k++ {
 		x := int(s.item[k])
 		if x >= s.second {
-			continue // 부 아이템에서는 분기하지 않는다
+			continue // secondary items are not branched on
 		}
 		switch sz := s.size(x); {
 		case sz == 0:
-			// 닿지 않는다: hide는 살아 있는 주 아이템을 굶기지 않는다
+			// unreachable: hide never starves an active primary item
 		case sz == 1:
 			s.force = ensure(s.force, s.forced+1)
 			s.force[s.forced] = int32(x)
@@ -353,7 +353,7 @@ func (s *XCC) chooseItem() (best int, solution bool) {
 		}
 	}
 
-//line ssxcc.gw:398
+//line ssxcc.gw:407
 	if s.forced != 0 {
 		s.forced--
 		return int(s.force[s.forced]), false
@@ -361,10 +361,10 @@ func (s *XCC) chooseItem() (best int, solution bool) {
 	return best, score == infSize
 }
 
-//line ssxcc.gw:439
+//line ssxcc.gw:450
 func (s *XCC) commitOption(opt int) bool {
 
-//line ssxcc.gw:446
+//line ssxcc.gw:457
 	p := s.active
 	s.oactive = s.active
 	for q := opt + 1; q != opt; {
@@ -385,9 +385,9 @@ func (s *XCC) commitOption(opt int) bool {
 	}
 	s.active = p
 
-//line ssxcc.gw:441
+//line ssxcc.gw:452
 
-//line ssxcc.gw:473
+//line ssxcc.gw:485
 	for q := opt + 1; q != opt; {
 		c := int(s.nd[q].itm)
 		if c < 0 {
@@ -409,11 +409,11 @@ func (s *XCC) commitOption(opt int) bool {
 		q++
 	}
 
-//line ssxcc.gw:442
+//line ssxcc.gw:453
 	return true
 }
 
-//line ssxcc.gw:501
+//line ssxcc.gw:514
 func (s *XCC) hide(c, color, check int) bool {
 	for rr, end := c, c+s.size(c); rr < end; rr++ {
 		tt := int(s.set[rr])
@@ -421,7 +421,7 @@ func (s *XCC) hide(c, color, check int) bool {
 			continue
 		}
 
-//line ssxcc.gw:517
+//line ssxcc.gw:531
 		for nn := tt + 1; nn != tt; {
 			u, v := int(s.nd[nn].itm), int(s.nd[nn].loc)
 			if u < 0 {
@@ -431,7 +431,7 @@ func (s *XCC) hide(c, color, check int) bool {
 			if s.pos(u) < s.oactive {
 				ss := s.size(u) - 1
 
-//line ssxcc.gw:536
+//line ssxcc.gw:550
 				if ss <= 1 && check != 0 && u < s.second && s.pos(u) < s.active {
 					if ss == 0 {
 						return false
@@ -441,7 +441,7 @@ func (s *XCC) hide(c, color, check int) bool {
 					s.forced++
 				}
 
-//line ssxcc.gw:526
+//line ssxcc.gw:540
 				nnp := int(s.set[u+ss])
 				s.setSize(u, ss)
 				s.set[u+ss], s.set[v] = int32(nn), int32(nnp)
@@ -451,12 +451,12 @@ func (s *XCC) hide(c, color, check int) bool {
 			nn++
 		}
 
-//line ssxcc.gw:508
+//line ssxcc.gw:521
 	}
 	return true
 }
 
-//line ssxcc.gw:548
+//line ssxcc.gw:562
 func (s *XCC) swapOut(x int) {
 	p := s.active - 1
 	s.active = p
@@ -468,7 +468,7 @@ func (s *XCC) swapOut(x int) {
 	s.updates++
 }
 
-//line ssxcc.gw:569
+//line ssxcc.gw:583
 func (s *XCC) saveSizes(level int) {
 	s.savestack = ensure(s.savestack, s.saveptr+s.active)
 	for p := 0; p < s.active; p++ {
@@ -488,16 +488,16 @@ func (s *XCC) restoreSizes(level int) {
 	}
 }
 
-//line ssxcc.gw:597
+//line ssxcc.gw:612
 func (s *XCC) visit(level int) bool {
 	s.count++
 	if s.minimizing {
 
-//line ssxcc.gw:883
+//line ssxcc.gw:918
 		h, i := s.podium, 0
 		for j := 1; j < len(h); j = 2*i + 1 {
 			if j+1 < len(h) && h[j+1] > h[j] {
-				j++ // 더 비싼 자식
+				j++ // the dearer child
 			}
 			if h[j] <= s.cost {
 				break
@@ -507,7 +507,7 @@ func (s *XCC) visit(level int) bool {
 		}
 		h[i] = s.cost
 
-//line ssxcc.gw:601
+//line ssxcc.gw:616
 	}
 	sol := make([]Option, level)
 	for k := 0; k < level; k++ {
@@ -521,7 +521,7 @@ func (s *XCC) visit(level int) bool {
 	}
 }
 
-//line ssxcc.gw:618
+//line ssxcc.gw:633
 func (s *XCC) tick() {
 	if s.pulse == nil {
 		return
@@ -536,10 +536,10 @@ func (s *XCC) tick() {
 	}
 }
 
-//line ssxcc.gw:638
+//line ssxcc.gw:653
 func (s *XCC) option(p int) Option {
 	for s.nd[p-1].itm > 0 {
-		p-- // 옵션의 첫 노드로 옮긴다
+		p-- // move to the option's first node
 	}
 	var opt Option
 	for q := p; s.nd[q].itm > 0; q++ {
@@ -552,17 +552,17 @@ func (s *XCC) option(p int) Option {
 	return opt
 }
 
-//line ssxcc.gw:747
+//line ssxcc.gw:773
 func (s *XCC) Minimize(rd io.Reader, cost func(o int, opt Option) int) *Result {
 	s.inputMatrix(rd)
 
-//line ssxcc.gw:762
+//line ssxcc.gw:788
 	s.optNo = make([]int32, s.lastNode+1)
 	s.optCost = make([]int64, int(s.options)+1)
 	o := int32(0)
 	for k := 1; k < s.lastNode; k++ {
 		if s.nd[k].itm <= 0 {
-			continue // 옵션과 옵션 사이의 사이막
+			continue // a spacer between two options
 		}
 		if s.nd[k-1].itm <= 0 {
 			o++
@@ -571,41 +571,41 @@ func (s *XCC) Minimize(rd io.Reader, cost func(o int, opt Option) int) *Result {
 		s.optNo[k] = o
 	}
 
-//line ssxcc.gw:782
+//line ssxcc.gw:808
 	s.itemBase = make([]int32, s.itemlen+1)
 	for k := 0; k < s.itemlen; k++ {
 		base := int(s.item[k])
 		s.itemBase[s.itemNo(base)] = int32(base)
 	}
 
-//line ssxcc.gw:750
+//line ssxcc.gw:776
 
-//line ssxcc.gw:811
+//line ssxcc.gw:841
 	s.optTax = make([]int64, len(s.optCost))
 	s.taxDue = 0
 	for k := 0; k < s.active; k++ {
 		x := int(s.item[k])
 		if x >= s.second || s.size(x) == 0 {
-			continue // 부 아이템은 세금을 물지 않고, 옵션이 없는 아이템도 그렇다
+			continue // a secondary item pays no tax; nor does one without options
 		}
 
-//line ssxcc.gw:827
+//line ssxcc.gw:857
 		t := infCost
 		for c := x; c < x+s.size(x); c++ {
 			o := s.optNo[int(s.set[c])]
 			t = min(t, s.optCost[o]-s.optTax[o])
 		}
 
-//line ssxcc.gw:819
+//line ssxcc.gw:849
 		for c := x; c < x+s.size(x); c++ {
 			s.optTax[s.optNo[int(s.set[c])]] += t
 		}
 		s.taxDue += t
 	}
 
-//line ssxcc.gw:751
+//line ssxcc.gw:777
 
-//line ssxcc.gw:977
+//line ssxcc.gw:1015
 	s.byNet = s.byNet[:0]
 	for k := 1; k < s.lastNode; k++ {
 		if s.nd[k].itm > 0 && s.nd[k-1].itm <= 0 {
@@ -618,18 +618,18 @@ func (s *XCC) Minimize(rd io.Reader, cost func(o int, opt Option) int) *Result {
 		return cmp.Compare(b.net, a.net)
 	})
 
-//line ssxcc.gw:752
+//line ssxcc.gw:778
 
-//line ssxcc.gw:836
+//line ssxcc.gw:866
 	s.podium = make([]int64, max(s.Best, 1))
 	for i := range s.podium {
 		s.podium[i] = infCost
 	}
 
-//line ssxcc.gw:753
+//line ssxcc.gw:779
 	s.minimizing = true
 
-//line ssxcc.gw:277
+//line ssxcc.gw:284
 	s.solStream = make(chan []Option)
 	s.heartbeat = make(chan string)
 
@@ -637,16 +637,16 @@ func (s *XCC) Minimize(rd io.Reader, cost func(o int, opt Option) int) *Result {
 		defer close(s.solStream)
 		defer close(s.heartbeat)
 
-//line ssxcc.gw:284
+//line ssxcc.gw:291
 
-//line ssxcc.gw:302
+//line ssxcc.gw:309
 		if s.Debug {
 			fmt.Fprintf(os.Stderr,
 				"(%d options, %d+%d items, %d entries successfully read)\n",
 				s.options, s.osecond, s.itemlen-s.osecond, s.lastNode)
 		}
 
-//line ssxcc.gw:285
+//line ssxcc.gw:292
 		if s.PulseInterval > 0 {
 			s.pulse = time.NewTicker(s.PulseInterval)
 			defer s.pulse.Stop()
@@ -656,9 +656,9 @@ func (s *XCC) Minimize(rd io.Reader, cost func(o int, opt Option) int) *Result {
 			s.search(0)
 		}
 
-//line ssxcc.gw:294
+//line ssxcc.gw:301
 
-//line ssxcc.gw:309
+//line ssxcc.gw:316
 		if s.Debug {
 			plural := "s"
 			if s.count == 1 {
@@ -668,15 +668,15 @@ func (s *XCC) Minimize(rd io.Reader, cost func(o int, opt Option) int) *Result {
 				s.count, plural, s.updates, s.nodes)
 		}
 
-//line ssxcc.gw:295
+//line ssxcc.gw:302
 	}()
 
 	return &Result{Solutions: s.solStream, Heartbeat: s.heartbeat}
 
-//line ssxcc.gw:755
+//line ssxcc.gw:781
 }
 
-//line ssxcc.gw:1022
+//line ssxcc.gw:1062
 func (s *XCC) eachLive(yield func(item, opt int) bool) {
 	for k := 0; k < s.active; k++ {
 		x := int(s.item[k])
@@ -692,10 +692,10 @@ func (s *XCC) eachLive(yield func(item, opt int) bool) {
 	}
 }
 
-//line ssxcc.gw:1041
+//line ssxcc.gw:1081
 func (s *XCC) optionCost(opt int) int { return int(s.optCost[opt]) }
 
-//line ssxcc.gw:1042
+//line ssxcc.gw:1082
 func (s *XCC) itemName(item int) string { return s.names[item] }
 
 func (s *XCC) itemNeed(item int) int {
@@ -705,17 +705,17 @@ func (s *XCC) itemNeed(item int) int {
 	return 0
 }
 
-//line ssxcc.gw:1059
+//line ssxcc.gw:1101
 func (s *XCC) inputMatrix(rd io.Reader) {
 	br := bufio.NewReader(rd)
 	s.readItemNames(br)
 	s.readOptions(br)
 }
 
-//line ssxcc.gw:1075
+//line ssxcc.gw:1117
 func (s *XCC) readItemNames(br *bufio.Reader) {
 
-//line ssxcc.gw:1098
+//line ssxcc.gw:1140
 	var buf []byte
 	var p int
 	found := false
@@ -733,14 +733,14 @@ func (s *XCC) readItemNames(br *bufio.Reader) {
 		failf("no items")
 	}
 
-//line ssxcc.gw:1077
+//line ssxcc.gw:1119
 	for buf[p] != 0 {
 		name, next := token(buf, p, false)
 		if name == "|" {
 			if s.second != secondUnset {
 				failf("item name line contains | twice")
 			}
-			s.second = len(s.names) // 다음 아이템의 번호
+			s.second = len(s.names) // the next item's number
 		} else {
 			if strings.ContainsAny(name, ":|") {
 				failf("illegal character in item name: %q", name)
@@ -751,10 +751,10 @@ func (s *XCC) readItemNames(br *bufio.Reader) {
 		}
 		p = skipSpace(buf, next)
 	}
-	s.lastItm = len(s.names) // 아이템 수 + 1 (names[0]은 쓰지 않는다)
+	s.lastItm = len(s.names) // items + 1 (names[0] is unused)
 }
 
-//line ssxcc.gw:1118
+//line ssxcc.gw:1160
 func (s *XCC) readOptions(br *bufio.Reader) {
 	for {
 		buf, ok := nextLine(br)
@@ -769,13 +769,13 @@ func (s *XCC) readOptions(br *bufio.Reader) {
 	s.finalize()
 }
 
-//line ssxcc.gw:1137
+//line ssxcc.gw:1180
 func (s *XCC) readOption(buf []byte) {
 	spacer := s.lastNode
 	hasPrimary := false
 	for p := skipSpace(buf, 0); buf[p] != 0; {
 
-//line ssxcc.gw:1157
+//line ssxcc.gw:1200
 		name, next := token(buf, p, true)
 		if name == "" {
 			failf("empty item name")
@@ -800,12 +800,12 @@ func (s *XCC) readOption(buf []byte) {
 		}
 		p = skipSpace(buf, next)
 
-//line ssxcc.gw:1142
+//line ssxcc.gw:1185
 	}
 
 	if !hasPrimary {
 
-//line ssxcc.gw:1184
+//line ssxcc.gw:1227
 		for s.lastNode > spacer {
 			slot := int(s.nd[s.lastNode].itm) << 2
 			s.setSize(slot, s.size(slot)-1)
@@ -813,7 +813,7 @@ func (s *XCC) readOption(buf []byte) {
 			s.lastNode--
 		}
 
-//line ssxcc.gw:1146
+//line ssxcc.gw:1189
 		return
 	}
 	s.nd[spacer].loc = int32(s.lastNode - spacer)
@@ -823,7 +823,7 @@ func (s *XCC) readOption(buf []byte) {
 	s.nd[s.lastNode].itm = int32(spacer + 1 - s.lastNode)
 }
 
-//line ssxcc.gw:1196
+//line ssxcc.gw:1239
 func (s *XCC) createNode(m, spacer int, hasPrimary *bool) {
 	slot := m << 2
 	s.set = ensure(s.set, slot)
@@ -842,13 +842,13 @@ func (s *XCC) createNode(m, spacer int, hasPrimary *bool) {
 	s.setPos(slot, s.lastNode)
 }
 
-//line ssxcc.gw:1217
+//line ssxcc.gw:1260
 func (s *XCC) finalize() {
 
-//line ssxcc.gw:1228
+//line ssxcc.gw:1271
 	s.active, s.itemlen = s.lastItm-1, s.lastItm-1
 	s.item = ensure(s.item, s.itemlen)
-	s.set = ensure(s.set, (s.itemlen<<2)+1) // 입력 칸을 모두 읽을 수 있게
+	s.set = ensure(s.set, (s.itemlen<<2)+1) // all input slots readable
 
 	j := primExtra
 	k := 0
@@ -864,9 +864,9 @@ func (s *XCC) finalize() {
 		s.osecond = s.second - 1
 	}
 
-//line ssxcc.gw:1219
+//line ssxcc.gw:1262
 
-//line ssxcc.gw:1250
+//line ssxcc.gw:1293
 	for ; k != 0; k-- {
 		base := int(s.item[k-1])
 		if k == s.second {
@@ -880,9 +880,9 @@ func (s *XCC) finalize() {
 		s.setItemNo(base, k)
 	}
 
-//line ssxcc.gw:1220
+//line ssxcc.gw:1263
 
-//line ssxcc.gw:1267
+//line ssxcc.gw:1310
 	for k = 1; k < s.lastNode; k++ {
 		if s.nd[k].itm < 0 {
 			continue
@@ -894,5 +894,5 @@ func (s *XCC) finalize() {
 		s.set[loc] = int32(k)
 	}
 
-//line ssxcc.gw:1221
+//line ssxcc.gw:1264
 }
