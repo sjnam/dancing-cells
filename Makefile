@@ -75,11 +75,6 @@ pdf: $(addsuffix .pdf,$(LIB)) zdd/zdd.pdf
 
 # These documents are written in Korean, and kotexgweb needs luatex.  A static
 # rule per document keeps the generic pdftex rule above from claiming them.
-ssmcc.pdf: ssmcc.gw
-	$(GWEAVE) $<
-	$(LUATEX) ssmcc.tex
-	$(LUATEX) ssmcc.tex
-
 xccdc.pdf: xccdc.gw
 	$(GWEAVE) $<
 	$(LUATEX) xccdc.tex

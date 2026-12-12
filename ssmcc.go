@@ -1,4 +1,4 @@
-//line ssmcc.gw:31
+//line ssmcc.gw:32
 package dcells
 
 import (
@@ -14,33 +14,33 @@ import (
 	"time"
 )
 
-//line ssmcc.gw:155
+//line ssmcc.gw:160
 const (
-	mccExtra = 5 // 아이템 밑자리 아래의 set 칸: size, pos, itemNo, slack, bound
-	mccIprop = 5 // 입력 단계의 자리 간격
+	mccExtra = 5 // set entries below each item base: size, pos, itemNo, slack, bound
+	mccIprop = 5 // input-phase slot spacing
 )
 
 type threeints struct{ l, s, b int32 }
 
-//line ssmcc.gw:167
+//line ssmcc.gw:173
 type MCC struct {
 
-//line ssmcc.gw:79
-	Debug         bool          // 입력 요약과 마무리 통계를 stderr에 찍는다
-	PulseInterval time.Duration // 양수이면 이따금 Heartbeat 문자열을 내준다
+//line ssmcc.gw:82
+	Debug         bool          // print input summary and final stats to stderr
+	PulseInterval time.Duration // if positive, offer periodic Heartbeat strings
 
-//line ssmcc.gw:753
-	Bound func(Frame) int // 앞으로 치를 값의 하한, nil이어도 된다
+//line ssmcc.gw:767
+	Bound func(Frame) int // lower bound on the cost still to come; may be nil
 
-//line ssmcc.gw:758
-	Best int // Minimize에서 가장 싼 덮개를 몇 개나 찾을 것인가
+//line ssmcc.gw:772
+	Best int // with Minimize, how many of the cheapest covers to hunt for
 
-//line ssmcc.gw:169
+//line ssmcc.gw:175
 	ctx context.Context
 
-//line ssmcc.gw:171
+//line ssmcc.gw:177
 
-//line ssmcc.gw:181
+//line ssmcc.gw:187
 	nd       []node
 	lastNode int
 	item     []int32
@@ -53,60 +53,60 @@ type MCC struct {
 	baditem  int
 	osecond  int
 
-//line ssmcc.gw:172
+//line ssmcc.gw:178
 
-//line ssmcc.gw:86
-	names      []string // 아이템 번호(1부터)로 찾는, 가둬 둔 아이템 이름
+//line ssmcc.gw:89
+	names      []string // interned item names, by item number (1-based)
 	nameIndex  map[string]int
-	colorNames []string // 색 번호(1부터, 0은 "색 없음")로 찾는, 가둬 둔 색 이름
+	colorNames []string // interned colors, by id (1-based; 0 means "no color")
 	colorIndex map[string]int
 
-//line ssmcc.gw:173
+//line ssmcc.gw:179
 
-//line ssmcc.gw:96
+//line ssmcc.gw:99
 	force  []int32
 	forced int
 
-//line ssmcc.gw:174
+//line ssmcc.gw:180
 
-//line ssmcc.gw:194
-	included  []int32 // 단계마다 들인 옵션, 해를 내놓을 때 쓴다
+//line ssmcc.gw:200
+	included  []int32 // option included at each stage, for solution output
 	savestack []threeints
 	saveptr   int
 
-//line ssmcc.gw:175
+//line ssmcc.gw:181
 
-//line ssmcc.gw:767
+//line ssmcc.gw:782
 	minimizing bool
-	optNo      []int32     // 노드 -> 그 노드가 속한 옵션
-	optCost    []int64     // 옵션 번호 -> 부르는 쪽이 매긴 값
-	optTax     []int64     // 옵션 번호 -> 그 값에 든 세금
-	itemBase   []int32     // 아이템 번호 -> set 안의 밑자리
-	cost       int64       // 이제껏 들인 옵션들의 값
-	taxDue     int64       // 앞으로 올 덮기가 아직 물어야 할 세금
-	podium     []int64     // 이제껏 가장 싼 덮개 Best개의 값, 최대 힙
-	byNet      []pricedOpt // 모든 옵션, 순값이 비싼 것부터
-	swept      int         // 지금 마디가 byNet의 어디까지 쓸었는가
+	optNo      []int32     // by node: the option that the node belongs to
+	optCost    []int64     // by option number: the price the caller put on it
+	optTax     []int64     // by option number: the tax included in that price
+	itemBase   []int32     // by item number: its base in |set|
+	cost       int64       // price of the options included so far
+	taxDue     int64       // tax still owed by the coverings yet to come
+	podium     []int64     // prices of the |Best| cheapest covers so far, a max-heap
+	byNet      []pricedOpt // every option, dearest net cost first
+	swept      int         // how far along |byNet| the current node has swept
 
-//line ssmcc.gw:176
+//line ssmcc.gw:182
 
-//line ssmcc.gw:100
+//line ssmcc.gw:103
 	updates uint64
 	nodes   uint64
 	options uint64
 	count   uint64
 
-//line ssmcc.gw:177
+//line ssmcc.gw:183
 
-//line ssmcc.gw:106
+//line ssmcc.gw:109
 	solStream chan []Option
 	heartbeat chan string
 	pulse     *time.Ticker
 
-//line ssmcc.gw:178
+//line ssmcc.gw:184
 }
 
-//line ssmcc.gw:200
+//line ssmcc.gw:206
 func NewMCC() *MCC {
 	return &MCC{
 		second:     secondUnset,
@@ -129,39 +129,39 @@ func (m *MCC) WithContext(ctx context.Context) *MCC {
 
 func (m *MCC) Updates() uint64 { return m.updates }
 
-//line ssmcc.gw:221
+//line ssmcc.gw:227
 func (m *MCC) Nodes() uint64 { return m.nodes }
 
-//line ssmcc.gw:225
+//line ssmcc.gw:231
 func (m *MCC) size(x int) int { return int(m.set[x-1]) }
 
-//line ssmcc.gw:226
+//line ssmcc.gw:232
 func (m *MCC) pos(x int) int { return int(m.set[x-2]) }
 
-//line ssmcc.gw:227
+//line ssmcc.gw:233
 func (m *MCC) itemNo(x int) int { return int(m.set[x-3]) }
 
-//line ssmcc.gw:228
+//line ssmcc.gw:234
 func (m *MCC) slack(x int) int { return int(m.set[x-4]) }
 
-//line ssmcc.gw:229
+//line ssmcc.gw:235
 func (m *MCC) bound(x int) int { return int(m.set[x-5]) }
 
 func (m *MCC) setSize(x, v int) { m.set[x-1] = int32(v) }
 
-//line ssmcc.gw:232
+//line ssmcc.gw:238
 func (m *MCC) setPos(x, v int) { m.set[x-2] = int32(v) }
 
-//line ssmcc.gw:233
+//line ssmcc.gw:239
 func (m *MCC) setItemNo(x, v int) { m.set[x-3] = int32(v) }
 
-//line ssmcc.gw:234
+//line ssmcc.gw:240
 func (m *MCC) setSlack(x, v int) { m.set[x-4] = int32(v) }
 
-//line ssmcc.gw:235
+//line ssmcc.gw:241
 func (m *MCC) setBound(x, v int) { m.set[x-5] = int32(v) }
 
-//line ssmcc.gw:240
+//line ssmcc.gw:247
 func (m *MCC) internName(name string) (num int, ok bool) {
 	if _, dup := m.nameIndex[name]; dup {
 		return 0, false
@@ -182,11 +182,11 @@ func (m *MCC) internColor(name string) int {
 	return id
 }
 
-//line ssmcc.gw:263
+//line ssmcc.gw:270
 func (m *MCC) Dance(rd io.Reader) *Result {
 	m.inputMatrix(rd)
 
-//line ssmcc.gw:271
+//line ssmcc.gw:279
 	m.solStream = make(chan []Option)
 	m.heartbeat = make(chan string)
 
@@ -194,16 +194,16 @@ func (m *MCC) Dance(rd io.Reader) *Result {
 		defer close(m.solStream)
 		defer close(m.heartbeat)
 
-//line ssmcc.gw:278
+//line ssmcc.gw:286
 
-//line ssmcc.gw:294
+//line ssmcc.gw:302
 		if m.Debug {
 			fmt.Fprintf(os.Stderr,
 				"(%d options, %d+%d items, %d entries successfully read)\n",
 				m.options, m.osecond, m.itemlen-m.osecond, m.lastNode)
 		}
 
-//line ssmcc.gw:279
+//line ssmcc.gw:287
 		if m.PulseInterval > 0 {
 			m.pulse = time.NewTicker(m.PulseInterval)
 			defer m.pulse.Stop()
@@ -213,9 +213,9 @@ func (m *MCC) Dance(rd io.Reader) *Result {
 			m.search(0)
 		}
 
-//line ssmcc.gw:288
+//line ssmcc.gw:296
 
-//line ssmcc.gw:301
+//line ssmcc.gw:309
 		if m.Debug {
 			plural := "s"
 			if m.count == 1 {
@@ -225,15 +225,15 @@ func (m *MCC) Dance(rd io.Reader) *Result {
 				m.count, plural, m.updates, m.nodes)
 		}
 
-//line ssmcc.gw:289
+//line ssmcc.gw:297
 	}()
 
 	return &Result{Solutions: m.solStream, Heartbeat: m.heartbeat}
 
-//line ssmcc.gw:266
+//line ssmcc.gw:273
 }
 
-//line ssmcc.gw:326
+//line ssmcc.gw:335
 func (m *MCC) search(stage int) bool {
 	m.nodes++
 	select {
@@ -243,9 +243,9 @@ func (m *MCC) search(stage int) bool {
 	}
 	m.tick()
 
-//line ssmcc.gw:335
+//line ssmcc.gw:344
 
-//line ssmcc.gw:353
+//line ssmcc.gw:363
 	for m.forced != 0 {
 		m.forced--
 		if bi := int(m.force[m.forced]); m.pos(bi) < m.active {
@@ -253,9 +253,9 @@ func (m *MCC) search(stage int) bool {
 		}
 	}
 
-//line ssmcc.gw:336
+//line ssmcc.gw:345
 
-//line ssmcc.gw:955
+//line ssmcc.gw:980
 	if m.minimizing {
 		rest := m.taxDue
 		if m.Bound != nil {
@@ -266,42 +266,42 @@ func (m *MCC) search(stage int) bool {
 		}
 	}
 
-//line ssmcc.gw:337
+//line ssmcc.gw:346
 
-//line ssmcc.gw:924
+//line ssmcc.gw:948
 	if m.minimizing {
 		budget := m.podium[0] - m.cost - m.taxDue
 		for ; m.swept < len(m.byNet) && m.byNet[m.swept].net >= budget; m.swept++ {
 
-//line ssmcc.gw:932
+//line ssmcc.gw:956
 			for cur := int(m.byNet[m.swept].node); m.nd[cur].itm > 0; cur++ {
 				ii, p := int(m.nd[cur].itm), int(m.nd[cur].loc)
 				if m.pos(ii) >= m.active || p >= ii+m.size(ii) {
-					continue // 살아 있지 않은 아이템이거나, 이 옵션이 이미 떠난 집합이다
+					continue // an inactive item, or one this option has already left
 				}
 				ss := m.size(ii) - 1
 				if ii < m.second && ss < m.bound(ii)-m.slack(ii) {
-					return true // 이 아이템은 더는 넉넉히 덮일 수 없다
+					return true // the item can no longer be covered often enough
 				}
 
-//line ssmcc.gw:545
+//line ssmcc.gw:557
 				nnp := int(m.set[ii+ss])
 				m.setSize(ii, ss)
 				m.set[ii+ss], m.set[p] = int32(cur), int32(nnp)
 				m.nd[cur].loc, m.nd[nnp].loc = int32(ii+ss), int32(p)
 				m.updates++
 
-//line ssmcc.gw:942
+//line ssmcc.gw:966
 				if ss == 0 {
-					m.deactivate(ii) // 집합에 남은 것이 없다
+					m.deactivate(ii) // nothing left in its set
 				}
 			}
 
-//line ssmcc.gw:928
+//line ssmcc.gw:952
 		}
 	}
 
-//line ssmcc.gw:339
+//line ssmcc.gw:348
 	best, score := m.chooseBest()
 	if m.forced != 0 {
 		m.forced--
@@ -311,20 +311,20 @@ func (m *MCC) search(stage int) bool {
 		return m.visit(stage)
 	}
 
-//line ssmcc.gw:367
+//line ssmcc.gw:377
 	mark, swept := m.saveState(), m.swept
 	opt := int(m.set[best])
 	m.included = ensure(m.included, stage+1)
 	m.included[stage] = int32(opt)
 
-//line ssmcc.gw:968
+//line ssmcc.gw:993
 	price, tax := int64(0), int64(0)
 	if m.minimizing {
 		o := m.optNo[opt]
 		price, tax = m.optCost[o], m.optTax[o]
 	}
 
-//line ssmcc.gw:373
+//line ssmcc.gw:383
 	m.cost += price
 	m.taxDue -= tax
 	if m.includeOption(opt) {
@@ -347,24 +347,24 @@ func (m *MCC) search(stage int) bool {
 	}
 	m.saveptr = mark
 
-//line ssmcc.gw:348
+//line ssmcc.gw:357
 	return true
 }
 
-//line ssmcc.gw:402
+//line ssmcc.gw:413
 func (m *MCC) forcedMove(stage, bi int) bool {
 	opt := int(m.set[bi])
 	m.included = ensure(m.included, stage+1)
 	m.included[stage] = int32(opt)
 
-//line ssmcc.gw:968
+//line ssmcc.gw:993
 	price, tax := int64(0), int64(0)
 	if m.minimizing {
 		o := m.optNo[opt]
 		price, tax = m.optCost[o], m.optTax[o]
 	}
 
-//line ssmcc.gw:407
+//line ssmcc.gw:418
 	m.cost += price
 	m.taxDue -= tax
 	ok := true
@@ -376,7 +376,7 @@ func (m *MCC) forcedMove(stage, bi int) bool {
 	return ok
 }
 
-//line ssmcc.gw:425
+//line ssmcc.gw:437
 func (m *MCC) chooseBest() (best, score int) {
 	score = infSize
 	bestS, bestL := 0, 0
@@ -405,7 +405,7 @@ func (m *MCC) chooseBest() (best, score int) {
 	return best, score
 }
 
-//line ssmcc.gw:460
+//line ssmcc.gw:472
 func (m *MCC) includeOption(opt int) bool {
 	for m.nd[opt-1].itm > 0 {
 		opt--
@@ -418,9 +418,9 @@ func (m *MCC) includeOption(opt int) bool {
 		pp := int(m.nd[opt].loc)
 		if m.pos(ii) >= m.active {
 			if ii >= m.second {
-				continue // 이미 씻긴 부 아이템
+				continue // secondary item already purified
 			}
-			return false // 성한 살아 있는 옵션이라면 일어날 수 없다
+			return false // cannot happen for a well-formed active option
 		}
 		if !m.coverOrCommit(ii, opt, pp) {
 			return false
@@ -429,14 +429,14 @@ func (m *MCC) includeOption(opt int) bool {
 	return true
 }
 
-//line ssmcc.gw:489
+//line ssmcc.gw:501
 func (m *MCC) coverOrCommit(ii, cur, p int) bool {
 	if ii < m.second {
 		m.setBound(ii, m.bound(ii)-1)
 	}
 	if ii >= m.second || m.bound(ii) == 0 {
 
-//line ssmcc.gw:507
+//line ssmcc.gw:519
 		ss := m.size(ii)
 		c := 0
 		if ii >= m.second {
@@ -455,35 +455,35 @@ func (m *MCC) coverOrCommit(ii, cur, p int) bool {
 		}
 		m.deactivate(ii)
 
-//line ssmcc.gw:495
+//line ssmcc.gw:507
 	} else {
 
-//line ssmcc.gw:530
+//line ssmcc.gw:542
 		ss := m.size(ii) - 1
 		if ss < m.bound(ii)-m.slack(ii) {
 			m.forced = 0
-			return false // 아이템 ii가 지워질 참이다
+			return false // ii would be wiped out
 		}
 		if ss == 0 {
 			m.deactivate(ii)
 		} else {
 
-//line ssmcc.gw:545
+//line ssmcc.gw:557
 			nnp := int(m.set[ii+ss])
 			m.setSize(ii, ss)
 			m.set[ii+ss], m.set[p] = int32(cur), int32(nnp)
 			m.nd[cur].loc, m.nd[nnp].loc = int32(ii+ss), int32(p)
 			m.updates++
 
-//line ssmcc.gw:539
+//line ssmcc.gw:551
 		}
 
-//line ssmcc.gw:497
+//line ssmcc.gw:509
 	}
 	return true
 }
 
-//line ssmcc.gw:555
+//line ssmcc.gw:567
 func (m *MCC) removeFromOtherSets(optp int) bool {
 	cur := optp
 	for m.nd[cur-1].itm > 0 {
@@ -510,20 +510,20 @@ func (m *MCC) removeFromOtherSets(optp int) bool {
 		}
 		if ss > 0 {
 
-//line ssmcc.gw:545
+//line ssmcc.gw:557
 			nnp := int(m.set[ii+ss])
 			m.setSize(ii, ss)
 			m.set[ii+ss], m.set[p] = int32(cur), int32(nnp)
 			m.nd[cur].loc, m.nd[nnp].loc = int32(ii+ss), int32(p)
 			m.updates++
 
-//line ssmcc.gw:581
+//line ssmcc.gw:593
 		}
 	}
 	return true
 }
 
-//line ssmcc.gw:591
+//line ssmcc.gw:603
 func (m *MCC) removeOption(cur int) bool {
 	for m.nd[cur-1].itm > 0 {
 		cur--
@@ -548,20 +548,20 @@ func (m *MCC) removeOption(cur int) bool {
 		}
 		if ss > 0 {
 
-//line ssmcc.gw:545
+//line ssmcc.gw:557
 			nnp := int(m.set[ii+ss])
 			m.setSize(ii, ss)
 			m.set[ii+ss], m.set[p] = int32(cur), int32(nnp)
 			m.nd[cur].loc, m.nd[nnp].loc = int32(ii+ss), int32(p)
 			m.updates++
 
-//line ssmcc.gw:615
+//line ssmcc.gw:627
 		}
 	}
 	return true
 }
 
-//line ssmcc.gw:623
+//line ssmcc.gw:634
 func (m *MCC) deactivate(ii int) {
 	m.active--
 	p := m.pos(ii)
@@ -571,7 +571,7 @@ func (m *MCC) deactivate(ii int) {
 	m.setPos(iii, p)
 }
 
-//line ssmcc.gw:637
+//line ssmcc.gw:648
 func (m *MCC) saveState() int {
 	mark := m.saveptr
 	m.savestack = ensure(m.savestack, m.saveptr+m.active)
@@ -599,16 +599,16 @@ func (m *MCC) restoreState(mark int) {
 	m.saveptr = mark
 }
 
-//line ssmcc.gw:668
+//line ssmcc.gw:679
 func (m *MCC) visit(stage int) bool {
 	m.count++
 	if m.minimizing {
 
-//line ssmcc.gw:977
+//line ssmcc.gw:1002
 		h, i := m.podium, 0
 		for j := 1; j < len(h); j = 2*i + 1 {
 			if j+1 < len(h) && h[j+1] > h[j] {
-				j++ // 더 비싼 자식
+				j++ // the dearer child
 			}
 			if h[j] <= m.cost {
 				break
@@ -618,7 +618,7 @@ func (m *MCC) visit(stage int) bool {
 		}
 		h[i] = m.cost
 
-//line ssmcc.gw:672
+//line ssmcc.gw:683
 	}
 	sol := make([]Option, stage)
 	for k := 0; k < stage; k++ {
@@ -632,7 +632,7 @@ func (m *MCC) visit(stage int) bool {
 	}
 }
 
-//line ssmcc.gw:686
+//line ssmcc.gw:697
 func (m *MCC) tick() {
 	if m.pulse == nil {
 		return
@@ -647,7 +647,7 @@ func (m *MCC) tick() {
 	}
 }
 
-//line ssmcc.gw:701
+//line ssmcc.gw:712
 func (m *MCC) option(p int) Option {
 	for m.nd[p-1].itm > 0 {
 		p--
@@ -663,17 +663,17 @@ func (m *MCC) option(p int) Option {
 	return opt
 }
 
-//line ssmcc.gw:788
+//line ssmcc.gw:806
 func (m *MCC) Minimize(rd io.Reader, cost func(o int, opt Option) int) *Result {
 	m.inputMatrix(rd)
 
-//line ssmcc.gw:804
+//line ssmcc.gw:822
 	m.optNo = make([]int32, m.lastNode+1)
 	m.optCost = make([]int64, int(m.options)+1)
 	o := int32(0)
 	for k := 1; k < m.lastNode; k++ {
 		if m.nd[k].itm <= 0 {
-			continue // 옵션과 옵션 사이의 사이막
+			continue // a spacer between two options
 		}
 		if m.nd[k-1].itm <= 0 {
 			o++
@@ -682,16 +682,16 @@ func (m *MCC) Minimize(rd io.Reader, cost func(o int, opt Option) int) *Result {
 		m.optNo[k] = o
 	}
 
-//line ssmcc.gw:824
+//line ssmcc.gw:842
 	m.itemBase = make([]int32, m.itemlen+1)
 	for k := 0; k < m.itemlen; k++ {
 		base := int(m.item[k])
 		m.itemBase[m.itemNo(base)] = int32(base)
 	}
 
-//line ssmcc.gw:791
+//line ssmcc.gw:809
 
-//line ssmcc.gw:845
+//line ssmcc.gw:865
 	m.optTax = make([]int64, len(m.optCost))
 	m.taxDue = 0
 	for k := 0; k < m.active; k++ {
@@ -700,23 +700,23 @@ func (m *MCC) Minimize(rd io.Reader, cost func(o int, opt Option) int) *Result {
 			continue
 		}
 
-//line ssmcc.gw:860
+//line ssmcc.gw:880
 		t := infCost
 		for c := x; c < x+m.size(x); c++ {
 			o := m.optNo[int(m.set[c])]
 			t = min(t, m.optCost[o]-m.optTax[o])
 		}
 
-//line ssmcc.gw:853
+//line ssmcc.gw:873
 		for c := x; c < x+m.size(x); c++ {
 			m.optTax[m.optNo[int(m.set[c])]] += t
 		}
 		m.taxDue += t * int64(m.bound(x))
 	}
 
-//line ssmcc.gw:792
+//line ssmcc.gw:810
 
-//line ssmcc.gw:872
+//line ssmcc.gw:893
 	for o := 1; o < len(m.optCost); o++ {
 		if net := m.optCost[o] - m.optTax[o]; net < 0 {
 			panic(fmt.Sprintf("dcells: option %d has negative net cost %d; "+
@@ -724,9 +724,9 @@ func (m *MCC) Minimize(rd io.Reader, cost func(o int, opt Option) int) *Result {
 		}
 	}
 
-//line ssmcc.gw:793
+//line ssmcc.gw:811
 
-//line ssmcc.gw:888
+//line ssmcc.gw:909
 	m.byNet = m.byNet[:0]
 	for k := 1; k < m.lastNode; k++ {
 		if m.nd[k].itm > 0 && m.nd[k-1].itm <= 0 {
@@ -739,19 +739,19 @@ func (m *MCC) Minimize(rd io.Reader, cost func(o int, opt Option) int) *Result {
 		return cmp.Compare(b.net, a.net)
 	})
 
-//line ssmcc.gw:794
+//line ssmcc.gw:812
 
-//line ssmcc.gw:880
+//line ssmcc.gw:901
 	m.podium = make([]int64, max(m.Best, 1))
 	for i := range m.podium {
 		m.podium[i] = infCost
 	}
 	m.swept = 0
 
-//line ssmcc.gw:795
+//line ssmcc.gw:813
 	m.minimizing = true
 
-//line ssmcc.gw:271
+//line ssmcc.gw:279
 	m.solStream = make(chan []Option)
 	m.heartbeat = make(chan string)
 
@@ -759,16 +759,16 @@ func (m *MCC) Minimize(rd io.Reader, cost func(o int, opt Option) int) *Result {
 		defer close(m.solStream)
 		defer close(m.heartbeat)
 
-//line ssmcc.gw:278
+//line ssmcc.gw:286
 
-//line ssmcc.gw:294
+//line ssmcc.gw:302
 		if m.Debug {
 			fmt.Fprintf(os.Stderr,
 				"(%d options, %d+%d items, %d entries successfully read)\n",
 				m.options, m.osecond, m.itemlen-m.osecond, m.lastNode)
 		}
 
-//line ssmcc.gw:279
+//line ssmcc.gw:287
 		if m.PulseInterval > 0 {
 			m.pulse = time.NewTicker(m.PulseInterval)
 			defer m.pulse.Stop()
@@ -778,9 +778,9 @@ func (m *MCC) Minimize(rd io.Reader, cost func(o int, opt Option) int) *Result {
 			m.search(0)
 		}
 
-//line ssmcc.gw:288
+//line ssmcc.gw:296
 
-//line ssmcc.gw:301
+//line ssmcc.gw:309
 		if m.Debug {
 			plural := "s"
 			if m.count == 1 {
@@ -790,15 +790,15 @@ func (m *MCC) Minimize(rd io.Reader, cost func(o int, opt Option) int) *Result {
 				m.count, plural, m.updates, m.nodes)
 		}
 
-//line ssmcc.gw:289
+//line ssmcc.gw:297
 	}()
 
 	return &Result{Solutions: m.solStream, Heartbeat: m.heartbeat}
 
-//line ssmcc.gw:797
+//line ssmcc.gw:815
 }
 
-//line ssmcc.gw:994
+//line ssmcc.gw:1019
 func (m *MCC) eachLive(yield func(item, opt int) bool) {
 	for k := 0; k < m.active; k++ {
 		x := int(m.item[k])
@@ -814,10 +814,10 @@ func (m *MCC) eachLive(yield func(item, opt int) bool) {
 	}
 }
 
-//line ssmcc.gw:1015
+//line ssmcc.gw:1041
 func (m *MCC) optionCost(opt int) int { return int(m.optCost[opt]) }
 
-//line ssmcc.gw:1016
+//line ssmcc.gw:1042
 func (m *MCC) itemName(item int) string { return m.names[item] }
 
 func (m *MCC) itemNeed(item int) int {
@@ -828,14 +828,14 @@ func (m *MCC) itemNeed(item int) int {
 	return max(m.bound(x)-m.slack(x), 0)
 }
 
-//line ssmcc.gw:1033
+//line ssmcc.gw:1060
 func (m *MCC) inputMatrix(rd io.Reader) {
 	br := bufio.NewReader(rd)
 	m.readItemNames(br)
 	m.readOptions(br)
 }
 
-//line ssmcc.gw:1049
+//line ssmcc.gw:1077
 func mustAtoi(s string) int {
 	n, err := strconv.Atoi(s)
 	if err != nil || n < 0 {
@@ -847,7 +847,7 @@ func mustAtoi(s string) int {
 func parseItemSpec(tok string, inSecondary bool) (name string, lower, upper int) {
 	if i := strings.IndexByte(tok, '|'); i >= 0 {
 
-//line ssmcc.gw:1073
+//line ssmcc.gw:1101
 		if inSecondary {
 			failf("secondary item cannot have a multiplicity: %q", tok)
 		}
@@ -866,7 +866,7 @@ func parseItemSpec(tok string, inSecondary bool) (name string, lower, upper int)
 		}
 		name = nm
 
-//line ssmcc.gw:1060
+//line ssmcc.gw:1088
 	} else {
 		name, lower, upper = tok, 1, 1
 	}
@@ -879,10 +879,10 @@ func parseItemSpec(tok string, inSecondary bool) (name string, lower, upper int)
 	return
 }
 
-//line ssmcc.gw:1095
+//line ssmcc.gw:1124
 func (m *MCC) readItemNames(br *bufio.Reader) {
 
-//line ssmcc.gw:1121
+//line ssmcc.gw:1150
 	var buf []byte
 	var p int
 	found := false
@@ -900,14 +900,14 @@ func (m *MCC) readItemNames(br *bufio.Reader) {
 		failf("no items")
 	}
 
-//line ssmcc.gw:1097
+//line ssmcc.gw:1126
 	for buf[p] != 0 {
 		tok, next := token(buf, p, false)
 		if tok == "|" {
 			if m.second != secondUnset {
 				failf("item name line contains | twice")
 			}
-			m.second = len(m.names) // 다음 아이템의 번호
+			m.second = len(m.names) // the next item's number
 		} else {
 			name, lower, upper := parseItemSpec(tok, m.second != secondUnset)
 			num, ok := m.internName(name)
@@ -924,7 +924,7 @@ func (m *MCC) readItemNames(br *bufio.Reader) {
 	m.lastItm = len(m.names)
 }
 
-//line ssmcc.gw:1140
+//line ssmcc.gw:1169
 func (m *MCC) readOptions(br *bufio.Reader) {
 	for {
 		buf, ok := nextLine(br)
@@ -939,13 +939,13 @@ func (m *MCC) readOptions(br *bufio.Reader) {
 	m.finalize()
 }
 
-//line ssmcc.gw:1155
+//line ssmcc.gw:1184
 func (m *MCC) readOption(buf []byte) {
 	spacer := m.lastNode
 	hasPrimary := false
 	for p := skipSpace(buf, 0); buf[p] != 0; {
 
-//line ssmcc.gw:1174
+//line ssmcc.gw:1203
 		name, next := token(buf, p, true)
 		if name == "" {
 			failf("empty item name")
@@ -970,12 +970,12 @@ func (m *MCC) readOption(buf []byte) {
 		}
 		p = skipSpace(buf, next)
 
-//line ssmcc.gw:1160
+//line ssmcc.gw:1189
 	}
 
 	if !hasPrimary {
 
-//line ssmcc.gw:1199
+//line ssmcc.gw:1228
 		for m.lastNode > spacer {
 			slot := int(m.nd[m.lastNode].itm) * mccIprop
 			m.setSize(slot, m.size(slot)-1)
@@ -983,7 +983,7 @@ func (m *MCC) readOption(buf []byte) {
 			m.lastNode--
 		}
 
-//line ssmcc.gw:1164
+//line ssmcc.gw:1193
 		return
 	}
 	m.nd[spacer].loc = int32(m.lastNode - spacer)
@@ -993,7 +993,7 @@ func (m *MCC) readOption(buf []byte) {
 	m.nd[m.lastNode].itm = int32(spacer + 1 - m.lastNode)
 }
 
-//line ssmcc.gw:1207
+//line ssmcc.gw:1236
 func (m *MCC) createNode(num, spacer int, hasPrimary *bool) {
 	slot := num * mccIprop
 	m.set = ensure(m.set, slot)
@@ -1012,13 +1012,13 @@ func (m *MCC) createNode(num, spacer int, hasPrimary *bool) {
 	m.setPos(slot, m.lastNode)
 }
 
-//line ssmcc.gw:1228
+//line ssmcc.gw:1257
 func (m *MCC) finalize() {
 
-//line ssmcc.gw:1236
+//line ssmcc.gw:1265
 	m.active, m.itemlen = m.lastItm-1, m.lastItm-1
 	m.item = ensure(m.item, m.itemlen)
-	m.set = ensure(m.set, m.itemlen*mccIprop+1) // 입력 자리를 모두 읽을 수 있게
+	m.set = ensure(m.set, m.itemlen*mccIprop+1) // all input slots readable
 
 	j := mccExtra
 	k := 0
@@ -1034,9 +1034,9 @@ func (m *MCC) finalize() {
 		m.osecond = m.second - 1
 	}
 
-//line ssmcc.gw:1230
+//line ssmcc.gw:1259
 
-//line ssmcc.gw:1260
+//line ssmcc.gw:1290
 	for ; k != 0; k-- {
 		base := int(m.item[k-1])
 		if k == m.second {
@@ -1057,9 +1057,9 @@ func (m *MCC) finalize() {
 		}
 	}
 
-//line ssmcc.gw:1231
+//line ssmcc.gw:1260
 
-//line ssmcc.gw:1281
+//line ssmcc.gw:1311
 	for k = 1; k < m.lastNode; k++ {
 		if m.nd[k].itm < 0 {
 			continue
@@ -1071,11 +1071,11 @@ func (m *MCC) finalize() {
 		m.set[loc] = int32(k)
 	}
 
-//line ssmcc.gw:1232
+//line ssmcc.gw:1261
 	m.deactivateOptionless()
 }
 
-//line ssmcc.gw:1295
+//line ssmcc.gw:1325
 func (m *MCC) deactivateOptionless() {
 	for m.forced != 0 {
 		m.forced--
