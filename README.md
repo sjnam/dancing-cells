@@ -124,9 +124,9 @@ Careful readings of exercises in TAOCP 7.2.2.1, checked by program, are in
 
 ## Source
 
-The engines and examples are literate programs, written in Korean. The `.gw`
-files are the source; the `.go` files are generated from them, so don't edit
-those by hand. Start with [`dcells.gw`](dcells.gw), which explains sparse sets.
+The engines and examples are literate programs. The `.gw` files are the source;
+the `.go` files are generated from them, so don't edit those by hand. Start
+with [`dcells.gw`](dcells.gw), which explains sparse sets.
 
 ```sh
 make        # make the .go files from the .gw files, and build

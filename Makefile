@@ -23,7 +23,6 @@ GO      ?= go
 GTANGLE ?= gtangle
 GWEAVE  ?= gweave
 PDFTEX  ?= pdftex
-LUATEX  ?= luatex
 
 LIB  := dcells ssxcc ssmcc xccdc
 PKGS := . ./zdd
@@ -74,11 +73,11 @@ pdf: $(addsuffix .pdf,$(LIB)) zdd/zdd.pdf
 	$(PDFTEX) $*.tex
 
 # A static pattern rule, so that the generic one above does not claim it and
-# leave its output in the wrong directory.  Korean, so luatex.
+# leave its output in the wrong directory.
 zdd/zdd.pdf: zdd/zdd.gw
 	cd zdd && $(GWEAVE) zdd.gw
-	cd zdd && $(LUATEX) zdd.tex
-	cd zdd && $(LUATEX) zdd.tex
+	cd zdd && $(PDFTEX) zdd.tex
+	cd zdd && $(PDFTEX) zdd.tex
 
 # clean removes everything the .gw files generate here; `make` puts the Go
 # sources back.  The five engine .go files are checked in, so that the package
