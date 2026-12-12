@@ -5,7 +5,7 @@ based on sparse sets, instead of dancing links. Its API is that of
 [`sjnam/dlx`](https://github.com/sjnam/dlx).
 
 ```sh
-go get github.com/sjnam/dancing-cells
+go get github.com/sjnam/go-dcells
 ```
 
 ## Usage
@@ -17,7 +17,7 @@ import (
     "fmt"
     "strings"
 
-    cells "github.com/sjnam/dancing-cells"
+    cells "github.com/sjnam/go-dcells"
 )
 
 func main() {

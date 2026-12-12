@@ -84,7 +84,7 @@ import (
 	"strings"
 
 	"github.com/sjnam/bdd"
-	cells "github.com/sjnam/dancing-cells"
+	cells "github.com/sjnam/go-dcells"
 )
 
 @<The solver@>
@@ -961,7 +961,7 @@ import (
 	"strings"
 	"testing"
 
-	cells "github.com/sjnam/dancing-cells"
+	cells "github.com/sjnam/go-dcells"
 )
 
 func count(t *testing.T, input string) string {

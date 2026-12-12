@@ -15,7 +15,7 @@ import (
 	"strings"
 
 	"github.com/sjnam/bdd"
-	cells "github.com/sjnam/dancing-cells"
+	cells "github.com/sjnam/go-dcells"
 )
 
 //line zdd.gw:184

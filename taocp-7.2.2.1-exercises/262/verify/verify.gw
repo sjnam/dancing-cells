@@ -36,7 +36,7 @@ import (
 	"strings"
 	"time"
 
-	zdd "github.com/sjnam/dancing-cells/zdd"
+	zdd "github.com/sjnam/go-dcells/zdd"
 )
 
 @<Types@>

@@ -102,8 +102,8 @@ import (
 	"os"
 	"strings"
 
-	cells "github.com/sjnam/dancing-cells"
-	"github.com/sjnam/dancing-cells/zdd"
+	cells "github.com/sjnam/go-dcells"
+	"github.com/sjnam/go-dcells/zdd"
 )
 
 @<Data structures@>

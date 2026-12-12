@@ -1,4 +1,4 @@
-module github.com/sjnam/dancing-cells
+module github.com/sjnam/go-dcells
 
 go 1.27.4
 

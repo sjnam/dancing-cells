@@ -90,7 +90,7 @@ import (
 	"sort"
 	"strings"
 
-	cells "github.com/sjnam/dancing-cells"
+	cells "github.com/sjnam/go-dcells"
 )
 
 @<Declarations@>

@@ -57,7 +57,7 @@ import (
 	"runtime/debug"
 	"time"
 
-	cells "github.com/sjnam/dancing-cells"
+	cells "github.com/sjnam/go-dcells"
 )
 
 @<Types@>
