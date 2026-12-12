@@ -1,4 +1,4 @@
-# Dancing Cells
+# go-dcells
 
 A Go library for exact cover problems. It uses Knuth's dancing cells, which are
 based on sparse sets, instead of dancing links. Its API is that of
