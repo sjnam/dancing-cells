@@ -1,6 +1,9 @@
-\input kotexgweb
+% The box-drawing characters in this program are not in Computer Modern, so we
+% borrow them from the typewriter face of a CJK font. Typeset it with luatex.
+\input hangulfont
+\def\ST#1{\hbox{\tentex\tentz #1}}
 
-\def\title{파티지 퍼즐}
+\def\title{The Partridge Puzzle}
 
 @s Option int
 @s MCC int
@@ -10,51 +13,61 @@
 @s Duration int
 @s Time int
 
-@* 들어가며.
-캐럴 ``The Twelve Days of Christmas''는 배나무 위의 자고새 한 마리로 시작해
-날마다 선물을 하나씩 늘려 간다. 1978년에 Robert Wainwright가 어떤 퍼즐에
-{\it 파티지\/}({\it partridge\/}, 자고새)라는 이름을 붙인 것은 그 셈이 꼭 같아서였다.
-$1\times1$ 한 장, $2\times2$ 두 장, $3\times3$ 세 장, 그렇게 $n\times n$을
-$n$장 준비한다.
+@* Introduction.
+In 1981, Robert Wainwright took one square of size $1\times1$, two of size
+$2\times2$, three of size $3\times3$, and so on up to $n$ squares of size
+$n\times n$, and asked whether they can be packed into one big square without
+any gaps. He found a way to do it when $n=12$. That reminded him of the carol
+``The Twelve Days of Christmas,'' which begins with a partridge in a pear tree
+and adds a larger set of gifts every day, and so he called it the {\it partridge
+puzzle}.
 @^Wainwright, Robert@>
 
-넓이가 맞아떨어지는 것이 이 퍼즐의 씨앗이다.
-$$1^3+2^3+\cdots+n^3=(1+2+\cdots+n)^2$$
-이므로 조각들의 넓이를 다 더하면 변이 $N=n(n+1)/2$인 정사각형과 정확히 같다.
-그렇다고 실제로 들어맞는다는 보장은 없어서, $n$이 일곱 이하면 해가 하나도 없고
-$n=8$이 가장 작게 풀리는 차수다. 그때 판은 $36\times36$이고 해는 2332가지다.
+The puzzle grows out of the fact that the areas agree. We have
+$$1^3+2^3+\cdots+n^3=(1+2+\cdots+n)^2,$$
+so the total area of the pieces is exactly that of a square whose side is
+$N=n(n+1)/2$. Of course this does not guarantee that the pieces really fit. There
+are no solutions at all when $2\le n\le7$, and the smallest interesting case that
+can be solved is $n=8$. Then the board is $36\times36$, and there are 2332
+solutions, if we do not count rotations and reflections as different.
 
-이 프로그램은 그 해들을 찾아 상자 그림으로 그려 준다. 판 한가운데를 얼마나
-비워 둘 수 있는가 하는 딸린 물음은 \.{examples/hollow}에서 따로 다룬다.
+This program looks for the solutions and draws them with box-drawing characters.
+It does nothing about the symmetry of the board, so it would find each of those
+solutions in all eight of its positions. A companion program in
+\.{examples/hollow} asks a further question: How large an empty space can we
+leave in the center of the board?
 
-@* 다중도로 옮기기.
-파티지는 이 저장소에서 |MCC| 엔진을 쓰는 유일한 예제다. 까닭은 조각이
-{\it 여럿씩\/}이기 때문이다.
+@* Using multiplicities.
+This puzzle needs the solver |MCC|, because there are {\it several copies\/} of
+each piece.
 
-$k\times k$ 조각은 $k$장이다. 이것을 |XCC|로 적자면 조각마다 다른 이름을 주어야
-하는데---\.{\#3a}, \.{\#3b}, \.{\#3c}처럼---그러면 똑같이 생긴 세 조각의 자리를
-맞바꾼 것들이 죄다 다른 해로 세어진다. $n=8$이면 그런 헛세기가
-$1!\,2!\cdots8!$배, 곧 20조 배쯤 된다.
+There are $k$ pieces of size $k\times k$. If we wanted to use |XCC|, we would
+have to give each piece a name of its own, like \.{\#3a}, \.{\#3b}, and
+\.{\#3c}. But then, whenever two pieces that look the same trade places, the
+result would count as a different solution. When $n=8$, every solution would be
+counted $1!\,2!\ldots8!$ times, and that is about five quadrillion.
 
-다중도는 그것을 한마디로 말한다. 항목 \.{\#3}에 붙인 \.{3:3}은 ``이 항목은
-{\bf 정확히 세 번\/} 덮여라''는 뜻이다. 조각 셋을 구별하지 않으니 맞바꾼 것은
-애초에 한 가지로만 세어진다.
+A multiplicity takes care of this in a few characters. The \.{3:3} in front of the
+item \.{\#3} means that the item must be covered {\it exactly three times}:
 $$\hbox{\tt 3:3\char"7C\#3}$$
+The three pieces are not distinguished from each other, so there is nothing to
+trade.
 
-@ 항목은 두 갈래다. 조각 크기 \.{\#1}$\ldots$\.{\#n\/}은 다중도 $k{:}k$를
-달고, 판의 칸 \.{\it r\tt,\it c\/}는 $N^2$개가 모두 여느 주 항목이다. 옵션
-하나는 ``$t\times t$ 조각을 왼쪽 위 모서리가 $(r,c)$인 자리에 놓는다''는 뜻으로,
-크기 항목 하나와 칸 항목 $t^2$개를 품는다.
-@<덮개 문제를 만든다@>=
+@ There are two kinds of items. The sizes \.{\#1}, \dots,~\.{\#{\it n}} have the
+multiplicities $k{:}k$, and the $N^2$ cells \.{{\it r\/},{\it c\/}} of the board
+are all ordinary primary items. An option means ``put a piece of size $t\times
+t$ on the board with its top left corner at $(r,c)$,'' and it contains one item
+for the size and $t^2$ items for the cells.
+@<Make the exact cover problem@>=
 N := n * (n + 1) / 2
 r, w := io.Pipe()
 go func() {
 	defer w.Close()
-	@<항목 줄을 적는다@>
-	@<놓을 수 있는 자리마다 옵션을 적는다@>
+	@<Write the item line@>
+	@<Write an option for every possible position@>
 }()
 
-@ @<항목 줄을 적는다@>=
+@ @<Write the item line@>=
 for i := 1; i <= n; i++ {
 	fmt.Fprintf(w, "%d:%d|#%d ", i, i, i)
 }
@@ -65,7 +78,7 @@ for i := range N {
 }
 fmt.Fprintln(w)
 
-@ @<놓을 수 있는 자리마다 옵션을 적는다@>=
+@ @<Write an option for every possible position@>=
 for t := 1; t <= n; t++ {
 	for r := 0; r < N-t+1; r++ {
 		for c := 0; c < N-t+1; c++ {
@@ -80,11 +93,17 @@ for t := 1; t <= n; t++ {
 	}
 }
 
-@* 뼈대.
-$n=8$이면 첫 해가 나오기까지 한참 걸린다. 그래서 두 가지를 달아 둔다. 문맥에
-30분짜리 시한을 두어 끝없이 돌지 않게 하고, |PulseInterval|을 켜 30초마다
-맥박을 받는다. 맥박은 별도 고루틴이 받아 지금까지 밟은 마디 수와 흐른 시간을
-찍어 준다---오래 도는 탐색에서 이것이 있고 없고는 마음가짐이 다르다.
+@* The skeleton.
+When $n=8$, the first solution appears in less than a second, but it would take
+far too long to find them all. Larger boards make us wait even for the first
+one: The file \.{partridge-10.txt} records a run of an earlier version of this
+program with $n=10$, where nothing was found for almost three hours. So we
+provide two things. The context has a time limit of 30 minutes, so that the
+program cannot run forever; and |PulseInterval| is set, so that we get a
+heartbeat every 30 seconds. A separate goroutine receives the heartbeats and
+prints the number of nodes visited so far, together with the elapsed time. In a
+long search, it makes a great difference to our peace of mind whether we have
+such reports or not.
 @c
 package main
 
@@ -101,13 +120,13 @@ import (
 )
 
 func main() {
-	@<차수와 시한을 정한다@>
-	@<덮개 문제를 만든다@>
-	@<풀면서 맥박을 받는다@>
-	@<해마다 판을 그린다@>
+	@<Set the order and the time limit@>
+	@<Make the exact cover problem@>
+	@<Solve the problem and listen to the heartbeat@>
+	@<Draw the board for each solution@>
 }
 
-@ @<차수와 시한을 정한다@>=
+@ @<Set the order and the time limit@>=
 ctx, cancel := context.WithTimeout(context.TODO(), 30*time.Minute)
 defer cancel()
 
@@ -118,7 +137,7 @@ if len(os.Args) > 1 {
 	}
 }
 
-@ @<풀면서 맥박을 받는다@>=
+@ @<Solve the problem and listen to the heartbeat@>=
 mcc := cells.NewMCC()
 mcc.PulseInterval = 30 * time.Second
 mcc = mcc.WithContext(ctx)
@@ -139,21 +158,23 @@ go func() {
 	}
 }()
 
-@ @<해마다 판을 그린다@>=
+@ @<Draw the board for each solution@>=
 i := 0
 for sol := range res.Solutions {
 	i++
 	fmt.Printf("%d:\n", i)
-	@<덮개를 두 장의 표로 옮긴다@>
-	@<판을 상자 그림으로 그린다@>
+	@<Turn the cover into two tables@>
+	@<Draw the board with box characters@>
 }
 
-@* 덮개를 표로.
-그림을 그리려면 칸마다 두 가지를 알아야 한다. 그 칸을 덮은 조각의 {\it 크기\/}와
-그 조각의 {\it 신원\/}이다. 크기만으로는 안 된다---같은 크기의 두 조각이 나란히
-붙어 있을 때 그 사이에 금을 그어야 하는지 알 수 없기 때문이다. 그래서 옵션을
-훑으면서 조각마다 일련번호를 매겨 |tile|에 적고, 크기는 |size|에 적는다.
-@<덮개를 두 장의 표로 옮긴다@>=
+@* From a cover to tables.
+To draw the picture, we must know two things about every cell: the {\it size\/}
+of the piece that covers it, and {\it which\/} piece that is. The size is not
+enough, because when two pieces of the same size are next to each other, it
+would not tell us to draw a line between them. So we give every piece a serial
+number as we go through the options. The array |tile| holds these numbers, and
+the array |size| holds the sizes.
+@<Turn the cover into two tables@>=
 N := n * (n + 1) / 2
 size := make([][]int, N)
 tile := make([][]int, N)
@@ -163,7 +184,7 @@ for i := range size {
 }
 tileID := 0
 for _, opt := range sol {
-	s, _ := strconv.Atoi(opt[0][1:]) // 조각 이름에서 크기를 뜯는다
+	s, _ := strconv.Atoi(opt[0][1:]) // the size is part of the item name
 	tileID++
 	for _, coord := range opt[1:] {
 		parts := strings.Split(coord, ",")
@@ -174,41 +195,45 @@ for _, opt := range sol {
 	}
 }
 
-@* 상자 그림.
-$36\times36$ 판을 화면에 담자면 칸 하나에 글자를 몇 개나 줄 수 있는지부터
-따져야 한다. 터미널 글자는 세로가 가로의 두 배쯤 되므로, 칸 하나를
-{\bf 한 줄 높이에 두 글자 너비\/}로 잡으면 대충 정사각형으로 보인다. 그래서
-판 전체가 $2N+1$글자 너비에 $N+1$줄이 된다.
+@* Drawing boxes.
+If we want to fit a $36\times36$ board on the screen, we must first decide how
+many characters to spend on each cell. A character on a terminal is about twice
+as tall as it is wide, so a cell that is {\it one line high and two characters
+wide\/} looks approximately square. The whole board then has $N+1$ lines, each
+of them $2N+1$ characters wide.
 
-한 줄 높이라는 것은 가로 금을 그을 자리가 따로 없다는 뜻이다. 그래서 각 줄은
-{\it 그 줄 위쪽의 가로 금\/}과 {\it 그 줄의 속\/}을 겹쳐 찍는다. 금이 없는
-자리는 빈칸이 되고, 금이 있는 자리는 `\.{─}'가 된다. 이렇게 하면 $k\times k$
-조각이 $(2k-1)\times k$글자로 그려져 눈에는 정사각형에 가깝다.
-
-@ 금을 그을지 말지는 이웃한 두 칸이 같은 조각인지로 정해진다. 판 밖은 조각
-번호 0으로 치므로 테두리는 저절로 금이 된다.
-@<판을 상자 그림으로 그린다@>=
+Since a cell is only one line high, there is no separate line for the horizontal
+rules. Therefore each line of output combines {\it the rules above a row\/} with
+{\it the inside of that row}. A place without a rule becomes a blank space, and
+a place with one becomes a `\hbox{\tentz ─}'. Between its two vertical sides, a
+$k\times k$ piece then takes up $k$ lines of $2k-1$ characters, and so it looks
+nearly square.
+@ We draw a line between two neighboring cells if they do not belong to the same
+piece. A cell outside the board is considered to belong to piece number~0, so
+the border of the board gets its lines automatically.
+@<Draw the board with box characters@>=
 tileAt := func(r, c int) int {
 	if r < 0 || r >= N || c < 0 || c >= N {
 		return 0
 	}
 	return tile[r][c]
 }
-hBorder := func(r, c int) bool { // 칸 (r,c) 위쪽의 가로 금
+hBorder := func(r, c int) bool { // is there a rule above cell (r,c)?
 	return r == 0 || r == N || tileAt(r, c) != tileAt(r-1, c)
 }
-vBorder := func(r, c int) bool { // 칸 (r,c) 왼쪽의 세로 금
+vBorder := func(r, c int) bool { // is there a rule to the left of cell (r,c)?
 	return c == 0 || c == N || tileAt(r, c) != tileAt(r, c-1)
 }
-@<조각마다 크기를 적을 자리를 고른다@>
-@<줄마다 금과 숫자를 겹쳐 찍는다@>
+@<Choose where to write the size of each piece@>
+@<Print each row with its lines and numbers@>
 
-@ 조각의 크기를 어디에 적을 것인가. 조각의 {\bf 오른쪽 아래 칸\/}에 적는다.
-그 칸의 윗변은 조각의 속이라 가로 금과 부딪치지 않기 때문이다. $1\times1$
-조각에는 그런 칸이 없으므로---하나뿐인 줄이 곧 위쪽 테두리다---비워 둔다.
-두 자리 수는 오른쪽으로 맞추어 왼쪽 칸까지 넘어가 적는데, 그 자리도 같은 조각의
-속이라 넘어가도 된다.
-@<조각마다 크기를 적을 자리를 고른다@>=
+@ Where should we write the size of a piece? We put it in the {\it bottom right
+cell}, because the top edge of that cell is inside the piece and does not
+collide with a horizontal rule. A $1\times1$ piece has no such cell, since its
+only row is also its top border, so we leave it blank. A number with two digits
+is aligned at the right and extends to the left. That is all right too, because
+the place to the left is also inside the same piece.
+@<Choose where to write the size of each piece@>=
 type pos struct{ r, c int }
 tileCells := make(map[int][]pos)
 for r := range N {
@@ -235,10 +260,11 @@ for _, cs := range tileCells {
 	}
 }
 
-@ 금이 만나는 자리에 찍을 글자는 열여섯 가지다. 위아래좌우 네 방향으로 금이
-뻗었는지를 네 비트로 적으면 그것이 곧 표의 자리 번호가 된다---1은 오른쪽,
-2는 왼쪽, 4는 아래, 8은 위다.
-@<이음매 글자표@>=
+@ There are sixteen characters that might appear where lines meet. We use four
+bits to say whether there is a line in each of the four directions: 1~means
+right, 2~means left, 4~means down, and 8~means up. Those four bits are then the
+index into the table.
+@<Table of junction characters@>=
 junc := [16]rune{
 	' ', '╶', '╴', '─',
 	'╷', '┌', '┐', '┬',
@@ -246,23 +272,24 @@ junc := [16]rune{
 	'│', '├', '┤', '┼',
 }
 
-@ 줄 하나는 $2N+1$글자다. 칸 $(r,c)$는 이음매 자리 $2c$와 속 자리 $2c+1$을
-차지한다.
-@<줄마다 금과 숫자를 겹쳐 찍는다@>=
-@<이음매 글자표@>
+@ A row of output has $2N+1$ characters. Cell $(r,c)$ has a junction in position
+$2c$ and its inside in position $2c+1$.
+@<Print each row with its lines and numbers@>=
+@<Table of junction characters@>
 row := make([]rune, 2*N+1)
 for r := 0; r <= N; r++ {
 	for c := 0; c <= N; c++ {
-		@<이음매와 그 오른쪽 속을 채운다@>
+		@<Fill the junction and the place to its right@>
 	}
-	@<숫자를 겹쳐 찍는다@>
+	@<Write the numbers over the row@>
 	fmt.Println(string(row))
 }
 
-@ 칸 $(r,c)$의 왼쪽 위 모서리에서 위로 뻗는 금은 윗줄 $(r-1,c)$의 세로 금이고,
-아래로 뻗는 금은 이 줄의 세로 금이다. 좌우로 뻗는 금은 왼쪽 칸과 이 칸의
-가로 금이다.
-@<이음매와 그 오른쪽 속을 채운다@>=
+@ Consider the top left corner of cell $(r,c)$. The line that goes up from it is
+the vertical line of cell $(r-1,c)$ in the row above, and the line that goes
+down is the vertical line of this row. The lines that go left and right are the
+horizontal lines of the cell to the left and of this cell.
+@<Fill the junction and the place to its right@>=
 b := 0
 if r > 0 && vBorder(r-1, c) {
 	b |= 8
@@ -286,10 +313,10 @@ if c < N {
 	}
 }
 
-@ 마지막으로 숫자를 얹는다. 마지막 자릿수가 칸의 속 자리에 오도록 오른쪽으로
-맞추고, 자릿수가 더 있으면 왼쪽으로 넘어간다. 맨 아래 테두리 줄에는 적을 것이
-없다.
-@<숫자를 겹쳐 찍는다@>=
+@ Finally we put in the numbers. The last digit goes into the inside of the
+cell, and any other digits go to the left of it. There is nothing to write in
+the very last line, which is the bottom border.
+@<Write the numbers over the row@>=
 if r < N {
 	for c := 0; c < N; c++ {
 		if label[r][c] > 0 {
@@ -301,4 +328,4 @@ if r < N {
 	}
 }
 
-@* 색인.
+@* Index.
