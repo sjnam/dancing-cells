@@ -1603,8 +1603,9 @@ func TestDCSecondaryFirst(t *testing.T) {
 
 @ The real test of an exact-cover solver is that it agrees with another one.
 Each problem below goes through both engines, and the canonical solution sets
-must match exactly---not merely in number. The last two have secondary items
-with colors, which is where the compatibility test earns its keep.
+must match exactly---not merely in number. The third and the fourth have
+secondary items with colors, which is where the compatibility test earns its
+keep.
 @(xccdc_test.go@>=
 func TestDCAgreesWithXCC(t *testing.T) {
 	inputs := []string{
