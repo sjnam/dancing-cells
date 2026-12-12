@@ -1,50 +1,62 @@
-\input kotexgweb
-
-\def\title{얼룩말 퍼즐}
+\def\title{The Zebra Puzzle}
 
 @s Option int
 @s Reader int
 
-@* 들어가며.
-색깔이 다른 집 다섯 채가 한 줄로 늘어서 있고, 국적도 직업도 애완동물도 즐겨
-마시는 것도 다 다른 다섯 사람이 산다. 여기에 단서 열넷이 주어진다. 영국 사람은
-빨간 집에 산다, 화가는 일본에서 왔다, 노르웨이 사람은 맨 왼쪽 집에 산다,
-$\ldots$ 그리고 물음은 둘이다.
-$$\hbox{\it 얼룩말을 기르는 사람은 누구이고, 맹물을 마시는 사람은 누구인가?}$$
-1962년 {\sl Life International\/}에 실린 이 퍼즐은 흔히 아인슈타인이 지었다거나
-루이스 캐럴이 지었다고 이야기되지만 둘 다 근거가 없다. 이름은 마지막 물음에서
-왔다.
+@* Introduction.
+Five houses of different colors stand in a row. The five people who live in them
+have different nationalities, different jobs, different pets, and different
+favorite drinks. We are given fourteen clues: The Englishman lives in a red
+house, the painter comes from Japan, the Norwegian's house is the leftmost, and so
+on. Then there are two questions:
+$$\hbox{\it Who trains the zebra, and who prefers to drink just plain water?}$$
+The puzzle was published in {\sl Life International\/} in 1962. People often say
+that it was made by Albert Einstein, or by Lewis Carroll, but there is no evidence
+for either claim; nobody knows who the author was. The puzzle is named after the
+first of its two questions. I have used the version that Knuth gives in exercise
+7.2.2.1--101 of {\sl The Art of Computer Programming}.
+@^Knuth, Donald E.@>
 
-@ 이 퍼즐이 이 저장소에 있는 까닭은 {\it 색\/} 때문이다. 앞의 예제들은 색을 쓰지
-않았다. 왕비도 펜토미노도 랭퍼드도 ``이 자리를 누가 차지하는가''를 묻는 문제라
-항목을 덮느냐 마느냐로 끝난다. 얼룩말 퍼즐은 그렇지 않다. 여기서 묻는 것은
-``집 3의 국적은 무엇인가''처럼 {\it 값\/}이고, 단서 여럿이 같은 칸을 두고 저마다
-한마디씩 한다. 그러면서 서로 어긋나지 않아야 한다.
+@ This puzzle is here because of its {\it colors}. Queens, pentominoes, and
+Langford pairs have no need of them. Those problems ask who occupies a certain
+place, so the only question is whether an item is covered or not. The zebra
+puzzle is different. It asks for a {\it value}, as in ``What is the nationality
+of the person in house~3?'' Several clues have something to say about the same
+blank, and they must not contradict each other.
 
-색이 있는 정확 덮개는 바로 그것을 말하는 물건이다. 부 항목은 여러 옵션이
-함께 덮어도 되지만 {\bf 색이 같아야만\/} 된다. 그러니 부 항목을 ``빈칸''으로,
-색을 ``그 칸에 적힌 값''으로 삼으면, 단서 둘이 같은 칸을 말할 때 저절로 합의를
-요구하게 된다.
+That is exactly what exact covering with colors can express. A secondary item
+may be covered by several options, but only if they {\it all give it the same
+color}. So we let a secondary item be a ``blank,'' and we let its color be the
+value written in that blank. Then two clues that mention the same blank are
+automatically required to agree.
 
-@ 항목은 두 갈래다.
+@ There are two kinds of items.
 
-{\it 주 항목\/}은 단서다. \.{\#1}부터 \.{\#16}까지 열여섯 개이고, 저마다 정확히
-한 번 덮여야 한다. 단서 하나를 덮는 옵션들은 그 단서가 참이 되는 여러 경우이니,
-``정확히 한 번''은 곧 ``이 단서를 이런 식으로 만족시킨다''를 하나 고르라는 뜻이다.
+The {\it primary items\/} are the clues. There are sixteen of them, from \.{\#1}
+to \.{\#16}, and each must be covered exactly once. The options that cover a
+clue are the different ways to make that clue true, so ``exactly once'' means
+that we must choose one of those ways.
 
-{\it 부 항목\/}은 빈칸이다. 집이 다섯이고 물어볼 것이 다섯 가지이니 스물다섯
-개다. 국적 \.{N0}$\ldots$\.{N4}, 직업 \.{J0}$\ldots$\.{J4}, 애완동물
-\.{P0}$\ldots$\.{P4}, 음료 \.{D0}$\ldots$\.{D4}, 집 색 \.{C0}$\ldots$\.{C4}.
-뒤의 숫자가 집 번호다. 값은 색으로 적는다---\.{N0:England}는 ``집 0의 국적은
-영국''이라는 뜻이다.
+The {\it secondary items\/} are the blanks. There are five houses, and five
+things to ask about each of them, so there are twenty-five blanks: the
+nationalities \.{N0}, \dots,~\.{N4}; the jobs \.{J0}, \dots,~\.{J4}; the pets
+\.{P0}, \dots,~\.{P4}; the drinks \.{D0}, \dots,~\.{D4}; and the house colors
+\.{C0}, \dots,~\.{C4}. The digit is the number of the house. A value is written
+as a color; for example, \.{N0:England} means ``the person in house~0 comes from
+England.''
 
-@ 이 옮김에서 눈여겨볼 것이 하나 있다. 다섯 국적이 {\it 서로 다르다\/}는 말을
-어디에도 적지 않았다. 색은 같은 칸을 두고 다투는 것만 막을 뿐, 두 칸이 같은
-값을 갖는 것은 막지 않는다. 그런데도 답이 하나로 떨어진다. 단서 열여섯이
-서로 맞물려 그만큼을 이미 못박기 때문이다. 적어도 되는 것을 적지 않고 문제를
-푸는 것도 모형을 짓는 재주의 하나다.
+@ One thing about this formulation deserves attention. Nowhere does it say that
+the five nationalities are {\it different}. Colors only prevent two clues from
+disagreeing about one blank; they do not prevent two blanks from having the same
+value. But nothing more is needed. Each of the five nationalities is mentioned
+in some clue, and every clue must be satisfied, so each nationality appears in
+at least one of the five blanks. Five values can do that only if they are all in
+different places. The same goes for the jobs, the pets, the drinks, and the
+house colors. Part of the art of making a model is to notice what we need not
+say.
 
-@ 뼈대는 짧다. 문제 글을 짓고, 풀고, 답을 표로 읽어 준다.
+@ The skeleton is short. We build the text of the problem, solve it, and print
+the answer as a table.
 @c
 package main
 
@@ -56,25 +68,27 @@ import (
 )
 
 func main() {
-	@<덮개 문제 글을 짓는다@>
-	@<풀어서 표를 채운다@>
-	@<표를 찍는다@>
+	@<Build the text of the exact cover problem@>
+	@<Solve the problem and fill the table@>
+	@<Print the table@>
 }
 
-@ 항목 줄이 먼저다. 단서 열여섯을 적고 `\.{\char"7C}'를 그은 다음 빈칸 스물다섯을
-적는다. 한 줄이 길어 세 도막으로 나누어 적었을 뿐, 이어 붙이면 한 줄이다.
-@<덮개 문제 글을 짓는다@>=
+@ The item line comes first. It has the sixteen clues, then a `\.{\char"7C}',
+and then the twenty-five blanks. The line is long, so the program writes it in
+three pieces, but they join to make a single line.
+@<Build the text of the exact cover problem@>=
 input := "|Zebra Puzzle\n" +
 	"#1 #2 #3 #4 #5 #6 #7 #8 #9 #10 #11 #12 #13 #14 #15 #16" +
 	" | N0 N1 N2 N3 N4 J0 J1 J2 J3 J4" +
 	" P0 P1 P2 P3 P4 D0 D1 D2 D3 D4 C0 C1 C2 C3 C4\n"
 
-@ 첫 넷은 가장 단순한 꼴이다. ``$A$인 사람은 $B$다''는 어느 집인지를 모르므로
-집 다섯 곳마다 옵션 하나씩, 모두 다섯 개가 된다. 이를테면 첫 단서는 집 $i$에
-대해 \.{\#1 N\it i\tt:England C\it i\tt:red}가 되어, 그 집의 국적 칸과 색 칸에
-동시에 값을 박는다. 두 칸을 한 옵션이 함께 물고 있는 것이 요점이다---색이 하나만
-맞아서는 안 된다.
-@<덮개 문제 글을 짓는다@>=
+@ The first four clues have the simplest form. A clue like ``the Englishman
+lives in a red house'' does not say which house it is, so it has five options,
+one for each house. The option for house~$i$ is \.{\#1 N{\it i\/}:England C{\it
+i\/}:red}, and it fixes both the nationality and the color of that house. What
+matters is that a single option holds both blanks; it is not enough for only one
+of them to match.
+@<Build the text of the exact cover problem@>=
 input += `|The Englishman lives in a red house.
 #1 N0:England C0:red
 #1 N1:England C1:red
@@ -101,10 +115,11 @@ input += `|The Englishman lives in a red house.
 #4 D4:coffee C4:green
 `
 
-@ 다음 넷에는 다른 꼴이 섞인다. \.{\#5}와 \.{\#7}은 집을 대놓고 가리키므로
-옵션이 {\it 하나\/}뿐이다. 옵션이 하나인 항목은 엔진이 곧바로 강제 수로 처리하니,
-이런 단서가 몇 개만 있어도 탐색이 크게 줄어든다.
-@<덮개 문제 글을 짓는다@>=
+@ The next four clues are not all alike. Clues \.{\#5} and \.{\#7} name a
+particular house, so they have only {\it one\/} option each. The solver treats
+an item with one option as a forced move and makes that move at once, and
+therefore even a few clues of this kind make the search much smaller.
+@<Build the text of the exact cover problem@>=
 input += `|The Norwegian's house is the leftmost.
 #5 N0:Norway
 |The dog's owner is from Spain.
@@ -123,11 +138,12 @@ input += `|The Norwegian's house is the leftmost.
 #8 J4:violinist D4:orange
 `
 
-@ \.{\#9}와 \.{\#11}은 {\it 이웃\/}을 말한다. ``흰 집은 초록 집 바로 왼쪽''은
-방향이 정해져 있으므로 옵션이 넷이다. 그러나 ``노르웨이 사람은 파란 집 옆에
-산다''는 어느 쪽 옆인지 말하지 않으므로, 왼쪽인 경우 넷과 오른쪽인 경우 넷을
-모두 적어 여덟이 된다. 방향이 없는 단서는 옵션이 두 배로 늘어난다.
-@<덮개 문제 글을 짓는다@>=
+@ Clues \.{\#9} and \.{\#11} are about {\it neighbors}. The white house is just
+left of the green one, so the direction is known and there are four options. But
+when we hear that the Norwegian lives next to the blue house, we do not know on
+which side. So we write four options for one side and four for the other, eight
+in all. A clue without a direction has twice as many options.
+@<Build the text of the exact cover problem@>=
 input += `|The white house is just left of the green one.
 #9 C0:white C1:green
 #9 C1:white C2:green
@@ -150,8 +166,9 @@ input += `|The white house is just left of the green one.
 #11 C3:blue N4:Norway
 `
 
-@ \.{\#13}과 \.{\#14}도 방향 없는 이웃 단서라 여덟씩이다.
-@<덮개 문제 글을 짓는다@>=
+@ Clues \.{\#13} and \.{\#14} also speak of neighbors without a direction, so
+they have eight options each.
+@<Build the text of the exact cover problem@>=
 input += `|The sculptor breeds snails.
 #12 J0:sculptor P0:snail
 #12 J1:sculptor P1:snail
@@ -178,11 +195,13 @@ input += `|The sculptor breeds snails.
 #14 P3:fox J4:nurse
 `
 
-@ 마지막 둘은 단서가 아니라 {\it 물음\/}이다. ``누군가는 얼룩말을 기른다''와
-``누군가는 맹물을 마신다''를 단서처럼 적어 넣지 않으면, 얼룩말과 물은 어느 칸에도
-나타나지 않아 답에서 빠져 버린다. 아무 집이나 될 수 있으니 옵션은 다섯씩이다.
-물음을 제약으로 바꾸어 넣는 이 수법은 퍼즐을 덮개로 옮길 때 두고두고 쓰인다.
-@<덮개 문제 글을 짓는다@>=
+@ The last two are not really clues; they are the {\it questions}. If we did not
+write ``somebody trains a zebra'' and ``somebody prefers to drink just plain
+water'' as if they were clues, the zebra and the water would not appear in any
+option, and they would be missing from the answer. Any house will do, so there
+are five options for each. This trick of turning a question into a constraint is
+useful again and again when we express puzzles as exact cover problems.
+@<Build the text of the exact cover problem@>=
 input += `|Somebody trains a zebra.
 #15 P0:zebra
 #15 P1:zebra
@@ -197,10 +216,11 @@ input += `|Somebody trains a zebra.
 #16 D4:water
 `
 
-@ 답은 덮개 하나다. 옵션의 첫 이름은 단서 번호이므로 건너뛰고, 나머지
-\.{N0:Norway} 꼴을 갈라 표에 적어 넣는다. 앞 글자가 어느 표인지를, 뒤 숫자가
-집 번호를 말해 준다.
-@<풀어서 표를 채운다@>=
+@ The answer is a single cover. The first name in an option is the number of a
+clue, so we skip it. We split each of the others, which look like \.{N0:Norway},
+and write the value into the table. The letter tells us which row of the table
+it belongs to, and the digit is the number of the house.
+@<Solve the problem and fill the table@>=
 res := cells.NewXCC().Dance(strings.NewReader(input))
 
 answer := map[byte][]string{
@@ -218,9 +238,11 @@ for _, opt := range <-res.Solutions {
 	}
 }
 
-@ 찍는 차례는 국적, 직업, 애완동물, 음료, 집 색으로 못박는다. 맵을 그냥 훑으면
-Go가 차례를 뒤섞으므로 돌릴 때마다 줄 차례가 달라진다.
-@<표를 찍는다@>=
+@ We always print the nationalities, the jobs, the pets, the drinks, and the
+house colors in that order. If we simply ranged over the map, the rows would
+come out in a different order from one run to the next, because \GO/ does not
+keep the entries of a map in any fixed order.
+@<Print the table@>=
 for _, k := range []byte{'N', 'J', 'P', 'D', 'C'} {
 	for _, l := range answer[k] {
 		fmt.Printf("%-12s", l)
@@ -228,4 +250,4 @@ for _, k := range []byte{'N', 'J', 'P', 'D', 'C'} {
 	fmt.Println()
 }
 
-@* 색인.
+@* Index.
