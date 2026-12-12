@@ -1,7 +1,7 @@
-// dcells 패키지는 춤추는 칸으로 정확 덮개(XCC, MCC, XCCDC)를 푼다.
+// Package dcells solves exact cover (XCC, MCC, XCCDC) with dancing cells.
 //
-//line dcells.gw:89
-//line dcells.gw:90
+//line dcells.gw:96
+//line dcells.gw:97
 package dcells
 
 import (
@@ -9,19 +9,19 @@ import (
 	"fmt"
 )
 
-//line dcells.gw:142
+//line dcells.gw:152
 const (
-	infSize     = 1 << 30        // "분기할 아이템이 없다" 곧 해를 찾았다
-	secondUnset = 1 << 30        // "주/부 아이템의 경계가 아직 없다"는 파수꾼
-	infCost     = int64(1) << 62 // "아직 덮개를 하나도 못 찾았다"
+	infSize     = 1 << 30        // "no item to branch on": we have a solution
+	secondUnset = 1 << 30        // sentinel for "no primary/secondary boundary yet"
+	infCost     = int64(1) << 62 // "no cover found yet"
 )
 
-//line dcells.gw:155
+//line dcells.gw:166
 type node struct {
-	itm, loc, clr int32 // itm과 clr은 입력 뒤에 굳고, loc은 춤춘다
+	itm, loc, clr int32 // itm and clr are fixed after input; loc dances
 }
 
-//line dcells.gw:167
+//line dcells.gw:179
 type Option []string
 
 type Result struct {
@@ -29,21 +29,21 @@ type Result struct {
 	Heartbeat <-chan string
 }
 
-//line dcells.gw:189
+//line dcells.gw:201
 type Frame struct{ v frameView }
 
 func (f Frame) Live(yield func(item, opt int) bool) { f.v.eachLive(yield) }
 
-//line dcells.gw:192
+//line dcells.gw:204
 func (f Frame) Cost(opt int) int { return f.v.optionCost(opt) }
 
-//line dcells.gw:193
+//line dcells.gw:205
 func (f Frame) Name(item int) string { return f.v.itemName(item) }
 
-//line dcells.gw:194
+//line dcells.gw:206
 func (f Frame) Need(item int) int { return f.v.itemNeed(item) }
 
-//line dcells.gw:200
+//line dcells.gw:213
 type frameView interface {
 	eachLive(yield func(item, opt int) bool)
 	optionCost(opt int) int
@@ -51,13 +51,13 @@ type frameView interface {
 	itemNeed(item int) int
 }
 
-//line dcells.gw:213
+//line dcells.gw:226
 type pricedOpt struct {
-	node int32 // 옵션의 첫 노드
-	net  int64 // 값에서 그 옵션이 무는 세금을 뺀 것
+	node int32 // the option's first node
+	net  int64 // its price less the tax it pays
 }
 
-//line dcells.gw:223
+//line dcells.gw:237
 func ensure[T any](s []T, n int) []T {
 	if n <= len(s) {
 		return s
@@ -70,7 +70,7 @@ func ensure[T any](s []T, n int) []T {
 	return t
 }
 
-//line dcells.gw:260
+//line dcells.gw:278
 type parseError struct{ msg string }
 
 func (e *parseError) Error() string { return e.msg }
@@ -79,7 +79,7 @@ func failf(format string, a ...any) {
 	panic(&parseError{fmt.Sprintf(format, a...)})
 }
 
-//line dcells.gw:273
+//line dcells.gw:291
 func isspace(c byte) bool {
 	return c == ' ' || c == '\t' || c == '\n' || c == '\v' || c == '\f' || c == '\r'
 }
@@ -94,7 +94,7 @@ func nextLine(br *bufio.Reader) (buf []byte, ok bool) {
 	return buf, true
 }
 
-//line dcells.gw:290
+//line dcells.gw:309
 func skipSpace(buf []byte, p int) int {
 	for isspace(buf[p]) {
 		p++
