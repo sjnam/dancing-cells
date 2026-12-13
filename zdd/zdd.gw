@@ -28,7 +28,7 @@ remembers the subproblems it has solved need never solve one twice. Knuth built
 that into {\tt DLX6}, extending it to colors. The second idea is that the answer
 to a subproblem is not a number but a {\it family of sets}, and families of sets
 are what ZDDs are for. Our ZDDs come from the |bdd| package
-(\.{github.com/sjnam/bdd}), a \GO/ rendering of Knuth's {\tt BDD15}---so the two
+(\.{github.com/sjnam/go-bdd}), a \GO/ rendering of Knuth's {\tt BDD15}---so the two
 halves of this story, {\sl TAOCP\/} 7.2.2.1 and 7.1.4, meet in one program.
 @^Nishino, Masaaki@>
 @^Yasuda, Norihito@>
@@ -83,7 +83,7 @@ import (
 	"os"
 	"strings"
 
-	"github.com/sjnam/bdd"
+	"github.com/sjnam/go-bdd"
 	cells "github.com/sjnam/go-dcells"
 )
 

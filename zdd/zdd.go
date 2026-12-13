@@ -14,7 +14,7 @@ import (
 	"os"
 	"strings"
 
-	"github.com/sjnam/bdd"
+	"github.com/sjnam/go-bdd"
 	cells "github.com/sjnam/go-dcells"
 )
 

@@ -70,7 +70,7 @@ depends on the problem.
 The `zdd` package returns all solutions as one decision diagram (ZDD). It
 counts the 258,584,046,368 domino tilings of a 10×10 board with 13,560 search
 nodes. It does not help when subproblems seldom recur, as with pentominoes.
-Only this package depends on [`sjnam/bdd`](https://github.com/sjnam/bdd).
+Only this package depends on [`sjnam/go-bdd`](https://github.com/sjnam/go-bdd).
 
 ```go
 d := zdd.New().Dance(strings.NewReader(input))

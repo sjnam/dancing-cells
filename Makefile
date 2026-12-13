@@ -7,7 +7,7 @@
 #   ssmcc.gw    the MCC engine (multiplicities, binary branching)
 #   xccdc.gw    the XCC engine again, maintaining domain consistency
 #   zdd/zdd.gw  the ZDD engine: all solutions as a decision diagram.  It is a
-#              package of its own because it depends on github.com/sjnam/bdd
+#              package of its own because it depends on github.com/sjnam/go-bdd
 #              while the core package depends on nothing.
 #
 # The programs that use the library have Makefiles of their own, with the same

@@ -70,7 +70,7 @@ row-major order, carrying a frontier one row wide that records, for each
 column, whether the last decided cell there is black and if not which white
 component it belongs to. States are memoized, which is what makes the walk a
 diagram rather than a search; the diagrams themselves come from
-[`sjnam/bdd`](https://github.com/sjnam/bdd), a Go rendering of Knuth's
+[`sjnam/go-bdd`](https://github.com/sjnam/go-bdd), a Go rendering of Knuth's
 `BDD15`.
 
 The one step where we part from the recipe is `NONSUB`, and it turns out not
